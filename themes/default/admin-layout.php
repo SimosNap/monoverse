@@ -17,7 +17,7 @@
                 (string) $css,
                 ENT_QUOTES,
                 'UTF-8'
-            ) ?>.css">
+            ) ?>.css<?= $css === 'admin' ? '?v=' . filemtime(__DIR__ . '/assets/css/admin.css') : '' ?>">
 
     <?php endforeach; ?>
 

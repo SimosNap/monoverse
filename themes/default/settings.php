@@ -1,1747 +1,460 @@
 <?php
 declare(strict_types=1);
 
-$settings = is_array($settings ?? null)
-    ? $settings
-    : [];
+$settings = is_array($settings ?? null) ? $settings : [];
+$errors = is_array($errors ?? null) ? $errors : [];
+$e = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$text = static fn (string $key): string => $e($t('admin.settings.' . $key));
+$checked = static fn (string $key, string $default = '1'): string =>
+    ($settings[$key] ?? $default) === '1' ? 'checked' : '';
 
-$success = trim(
-    (string) ($success ?? '')
-);
+$groups = [
+    'home' => 'house',
+    'site' => 'globe',
+    'appearance' => 'palette',
+    'content' => 'newspaper',
+    'services' => 'plug',
+];
+
+$home = (string) ($settings['site_homepage'] ?? 'chat');
+$homeSections = $homeSections ?? ['chat'];
+$askEnabled = ($settings['askverse_enabled'] ?? '1') === '1';
+$pageLabels = [];
+foreach (($homePages ?? []) as $item) {
+    $pageLabels['page:' . $item['id']] = $item['title'] . ' (/' . $item['slug'] . ')';
+}
+$homeMissing = (!in_array($home, $homeSections, true) && !isset($pageLabels[$home]))
+    || ($home === 'askverse' && !$askEnabled);
+if ($homeMissing) {
+    $home = 'chat';
+}
+
+$localeOptions = ['it', 'en'];
+$siteLocales = explode(',', (string) ($settings['available_locales'] ?? 'it'));
+$brandAssets = [
+    'logo' => ['logo', '.png,.jpg,.jpeg,.webp,.svg'],
+    'favicon' => ['favicon', '.ico,.png,.svg'],
+    'apple_touch_icon' => ['apple-touch-icon', '.png'],
+    'og_image' => ['opengraph', '.jpg,.jpeg,.png,.webp'],
+];
 ?>
-
-<section class="mv-admin-page">
-
+<section class="mv-admin-page mv-settings" id="settings-top">
     <header class="mv-admin-page-header">
-
-        <div>
-
-            <p class="mv-admin-page-kicker">
-                <?= htmlspecialchars(
-                    $t('admin.settings.page.kicker'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </p>
-
-            <h1>
-                <?= htmlspecialchars(
-                    $t('admin.settings.page.title'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </h1>
-
-            <p>
-                <?= htmlspecialchars(
-                    $t('admin.settings.page.description'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </p>
-
-        </div>
-
+        <p class="mv-admin-page-kicker"><?= $text('page.kicker') ?></p>
+        <h1><?= $text('page.title') ?></h1>
+        <p><?= $text('page.description') ?></p>
     </header>
 
-    <?php if ($success !== ''): ?>
-
-        <div class="mv-alert mv-alert-success">
-
-            <strong>
-                <?= htmlspecialchars(
-                    $t('admin.settings.success.title'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </strong>
-
-            <p>
-                <?= htmlspecialchars(
-                    $success,
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>
-            </p>
-
+    <?php if ($errors !== []): ?>
+        <div class="mv-admin-alert mv-admin-alert-error" role="alert">
+            <?php foreach ($errors as $field => $error): ?>
+                <p><a href="#<?= $e($field) ?>"><?= $field === 'site_homepage'
+                    ? $text('homepage.invalid') : $text('errors.' . $field) ?></a></p>
+            <?php endforeach; ?>
         </div>
-
+    <?php elseif (!empty($success)): ?>
+        <div class="mv-alert mv-alert-success" role="status">
+            <?php $removed = str_starts_with((string) $success, 'removed:site_') ? substr($success, strlen('removed:site_')) : ''; ?>
+            <?php if (isset($brandAssets[$removed])): ?>
+                <strong><?= $text('brand.' . $removed . '.label') ?></strong> · <?= $text('success.removed') ?>
+            <?php else: ?>
+                <?= $text('success.title') ?>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
 
-    <section class="mv-admin-card">
+    <nav class="mv-settings-index" aria-label="<?= $text('sections.label') ?>">
+        <?php foreach ($groups as $group => $icon): ?>
+            <a href="#settings-<?= $group ?>">
+                <i class="fa-solid fa-<?= $icon ?>" aria-hidden="true"></i>
+                <?= $text('sections.' . $group) ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
 
-        <div class="mv-admin-card-heading">
-
-            <div>
-
-                <h2>
-                    <?= htmlspecialchars(
-                        $t('admin.settings.identity.title'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </h2>
-
-                <p>
-                    <?= htmlspecialchars(
-                        $t('admin.settings.identity.description'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </p>
-
-            </div>
-
+    <div class="mv-settings-tools">
+        <div class="mv-settings-filter" hidden>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="settings-filter" type="search" autocomplete="off"
+                aria-label="<?= $text('search.label') ?>" placeholder="<?= $text('search.label') ?>"
+                aria-controls="site-settings">
+            <button type="button" class="mv-admin-button" id="settings-reset" hidden>
+                <?= $text('search.reset') ?>
+            </button>
         </div>
+        <button type="submit" class="mv-admin-button" form="site-settings">
+            <i class="fa-solid fa-check" aria-hidden="true"></i><?= $text('save') ?>
+        </button>
+    </div>
 
-        <form
-            method="post"
-            action="/admin/settings"
-            enctype="multipart/form-data"
-            class="mv-admin-settings-form">
+    <p class="mv-settings-result" role="status" hidden
+        data-count="<?= $text('search.count') ?>"
+        data-empty="<?= $text('search.empty') ?>"></p>
 
-            <div class="mv-admin-field">
+    <form id="site-settings" method="post" action="/admin/settings"
+        enctype="multipart/form-data" class="mv-admin-settings-form">
 
-                <label for="site_name">
-                    <?= htmlspecialchars(
-                        $t('admin.settings.identity.site_name.label'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </label>
-
-                <input
-                    type="text"
-                    id="site_name"
-                    name="site_name"
-                    value="<?= htmlspecialchars(
-                        (string) (
-                            $settings['site_name']
-                            ?? 'Monoverse'
-                        ),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>"
-                    required>
-
-                <span class="mv-admin-field-help">
-                    <?= htmlspecialchars(
-                        $t('admin.settings.identity.site_name.help'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </span>
-
-            </div>
-
-            <div class="mv-admin-field">
-
-                <label for="site_tagline">
-                    <?= htmlspecialchars(
-                        $t('admin.settings.identity.tagline.label'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </label>
-
-                <input
-                    type="text"
-                    id="site_tagline"
-                    name="site_tagline"
-                    value="<?= htmlspecialchars(
-                        (string) (
-                            $settings['site_tagline']
-                            ?? 'IRC community websites by SimosNap'
-                        ),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>">
-
-                <span class="mv-admin-field-help">
-                    <?= htmlspecialchars(
-                        $t('admin.settings.identity.tagline.help'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </span>
-
-            </div>
-
-            <?php
-            $home = (string) ($settings['site_homepage'] ?? 'chat');
-            $homeSections = $homeSections ?? ['chat'];
-            $homePages = $homePages ?? [];
-            $askEnabled = ($settings['askverse_enabled'] ?? '1') === '1';
-            $pageLabels = [];
-            foreach ($homePages as $item) {
-                $pageLabels['page:' . $item['id']] = $item['title'] . ' (/' . $item['slug'] . ')';
-            }
-
-            $homeMissing = (!in_array($home, $homeSections, true) && !isset($pageLabels[$home]))
-                || ($home === 'askverse' && !$askEnabled);
-            if ($homeMissing) {
-                $home = 'chat';
-            }
-            ?>
-
-            <div class="mv-admin-field">
-                <label for="site_homepage">
-                    <?= htmlspecialchars($t('admin.settings.homepage.title'), ENT_QUOTES, 'UTF-8') ?>
-                </label>
-
-                <select id="site_homepage" name="site_homepage" aria-describedby="homepage-help">
-                    <optgroup label="<?= htmlspecialchars($t('admin.settings.homepage.sections'), ENT_QUOTES, 'UTF-8') ?>">
-                        <?php foreach ($homeSections as $section): ?>
-                            <option value="<?= htmlspecialchars($section, ENT_QUOTES, 'UTF-8') ?>"
-                                <?= $home === $section ? 'selected' : '' ?>
-                                <?= $section === 'askverse' && !$askEnabled ? 'disabled' : '' ?>>
-                                <?= htmlspecialchars($t('admin.settings.homepage.' . $section), ENT_QUOTES, 'UTF-8') ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </optgroup>
-                    <?php if ($pageLabels !== []): ?>
-                        <optgroup label="<?= htmlspecialchars($t('admin.settings.homepage.pages'), ENT_QUOTES, 'UTF-8') ?>">
-                            <?php foreach ($pageLabels as $key => $label): ?>
-                                <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
-                                    <?= $home === $key ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+        <section class="mv-admin-card mv-settings-group" id="settings-home" tabindex="-1">
+            <h2><?= $text('sections.home') ?></h2>
+            <div class="mv-admin-settings-section">
+                <div class="mv-admin-field">
+                    <label for="site_homepage"><?= $text('homepage.title') ?></label>
+                    <select id="site_homepage" name="site_homepage" aria-describedby="homepage-help">
+                        <optgroup label="<?= $text('homepage.sections') ?>">
+                            <?php foreach ($homeSections as $section): ?>
+                                <option value="<?= $e($section) ?>" <?= $home === $section ? 'selected' : '' ?>
+                                    <?= $section === 'askverse' && !$askEnabled ? 'disabled' : '' ?>>
+                                    <?= $text('homepage.' . $section) ?>
                                 </option>
                             <?php endforeach; ?>
                         </optgroup>
-                    <?php endif; ?>
-                </select>
-                <span id="homepage-help" class="mv-admin-field-help">
-                    <?= htmlspecialchars($t('admin.settings.homepage.help'), ENT_QUOTES, 'UTF-8') ?>
-                </span>
-                <?php if (!empty($errors['site_homepage']) || $homeMissing): ?>
-                    <span class="mv-alert mv-alert-error" role="alert">
-                        <?= htmlspecialchars($t(!empty($errors['site_homepage'])
-                            ? 'admin.settings.homepage.invalid'
-                            : 'admin.settings.homepage.missing'), ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                <?php endif; ?>
-            </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.language.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.language.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label for="default_locale">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.language.default_label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <select
-                        id="default_locale"
-                        name="default_locale"
-                    >
-
-                        <option
-                            value="it"
-                            <?= (($settings['default_locale'] ?? 'it') === 'it')
-                                ? 'selected'
-                                : '' ?>
-                        >
-                            <?= htmlspecialchars(
-                                $t('admin.settings.language.locales.it'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </option>
-
-                        <option
-                            value="en"
-                            <?= (($settings['default_locale'] ?? 'it') === 'en')
-                                ? 'selected'
-                                : '' ?>
-                        >
-                            <?= htmlspecialchars(
-                                $t('admin.settings.language.locales.en'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </option>
-
+                        <?php if ($pageLabels !== []): ?>
+                            <optgroup label="<?= $text('homepage.pages') ?>">
+                                <?php foreach ($pageLabels as $key => $label): ?>
+                                    <option value="<?= $e($key) ?>" <?= $home === $key ? 'selected' : '' ?>>
+                                        <?= $e($label) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endif; ?>
                     </select>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.language.default_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
+                    <span id="homepage-help" class="mv-admin-field-help"><?= $text('homepage.help') ?></span>
+                    <?php if ($homeMissing && empty($errors['site_homepage'])): ?>
+                        <span class="mv-alert mv-alert-warning" role="alert"><?= $text('homepage.missing') ?></span>
+                    <?php endif; ?>
                 </div>
+            </div>
 
+            <div class="mv-admin-settings-section" id="settings-navigation">
+                <div class="mv-admin-settings-section-heading">
+                    <h3><?= $text('navigation.title') ?></h3>
+                    <p><?= $text('navigation.help') ?></p>
+                </div>
+                <div class="mv-admin-field mv-settings-wide mv-settings-chat">
+                    <input type="hidden" name="navigation_show_chat" value="0">
+                    <label class="admin-checkbox">
+                        <input type="checkbox" name="navigation_show_chat" value="1"
+                            aria-describedby="menu-chat-help" <?= $checked('navigation_show_chat') ?>>
+                        <span><?= $text('navigation.chat') ?></span>
+                    </label>
+                    <span class="mv-admin-field-help" id="menu-chat-help"><?= $text('navigation.chat_help') ?></span>
+                </div>
+                <div class="mv-settings-links mv-settings-wide">
+                    <?php foreach (['members', 'ping', 'chanzine', 'events', 'faq', 'askverse'] as $link): ?>
+                        <label class="admin-checkbox">
+                            <input type="checkbox" name="navigation_show_<?= $link ?>" value="1"
+                                <?= $checked('navigation_show_' . $link) ?>>
+                            <span><?= $text('navigation.' . $link) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+                <div class="mv-admin-field mv-settings-wide">
+                    <label class="admin-checkbox">
+                        <input type="checkbox" name="pages_navigation_main" value="1" <?= $checked('pages_navigation_main') ?>>
+                        <span><?= $text('pages_navigation.enable') ?></span>
+                    </label>
+                    <span class="mv-admin-field-help"><?= $text('pages_navigation.summary') ?></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="mv-admin-card mv-settings-group" id="settings-site" tabindex="-1">
+            <h2><?= $text('sections.site') ?></h2>
+            <div class="mv-admin-settings-section">
+                <div class="mv-admin-settings-section-heading">
+                    <h3><?= $text('identity.title') ?></h3>
+                </div>
                 <div class="mv-admin-field">
-
-                    <span class="mv-admin-field-label">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.language.available_label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="available_locales[]"
-                            value="it"
-                            <?= in_array(
-                                'it',
-                                array_filter(
-                                    explode(
-                                        ',',
-                                        (string) (
-                                            $settings['available_locales']
-                                            ?? 'it'
-                                        )
-                                    )
-                                ),
-                                true
-                            )
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.language.locales.it'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="available_locales[]"
-                            value="en"
-                            <?= in_array(
-                                'en',
-                                array_filter(
-                                    explode(
-                                        ',',
-                                        (string) (
-                                            $settings['available_locales']
-                                            ?? 'it'
-                                        )
-                                    )
-                                ),
-                                true
-                            )
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.language.locales.en'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.language.available_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
+                    <label for="site_name"><?= $text('identity.site_name.label') ?></label>
+                    <input type="text" id="site_name" name="site_name" required
+                        value="<?= $e($settings['site_name'] ?? 'Monoverse') ?>">
                 </div>
-
+                <div class="mv-admin-field">
+                    <label for="site_tagline"><?= $text('identity.tagline.label') ?></label>
+                    <input type="text" id="site_tagline" name="site_tagline"
+                        value="<?= $e($settings['site_tagline'] ?? 'IRC community websites by SimosNap') ?>">
+                </div>
             </div>
 
             <div class="mv-admin-settings-section">
-
                 <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
+                    <h3><?= $text('language.title') ?></h3>
                 </div>
-
                 <div class="mv-admin-field">
-
-                    <label for="site_theme">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.theme.label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <select
-                        id="site_theme"
-                        name="site_theme"
-                    >
-
-                        <?php foreach (($themes ?? []) as $theme): ?>
-
-                            <option
-                                value="<?= htmlspecialchars(
-                                    $theme,
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>"
-                                <?= (($settings['site_theme'] ?? 'default') === $theme)
-                                    ? 'selected'
-                                    : '' ?>
-                            >
-                                <?= htmlspecialchars(
-                                    ucfirst($theme),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
+                    <label for="default_locale"><?= $text('language.default_label') ?></label>
+                    <select id="default_locale" name="default_locale">
+                        <?php foreach ($localeOptions as $localeCode): ?>
+                            <option value="<?= $localeCode ?>"
+                                <?= ($settings['default_locale'] ?? 'it') === $localeCode ? 'selected' : '' ?>>
+                                <?= $text('language.locales.' . $localeCode) ?>
                             </option>
-
                         <?php endforeach; ?>
-
                     </select>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.theme.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
                 </div>
+                <div class="mv-admin-field" role="group" id="available_locales" tabindex="-1"
+                    aria-labelledby="locales-label">
+                    <span class="mv-admin-field-label" id="locales-label"><?= $text('language.available_label') ?></span>
+                    <?php foreach ($localeOptions as $localeCode): ?>
+                        <label class="admin-checkbox">
+                            <input type="checkbox" name="available_locales[]" value="<?= $localeCode ?>"
+                                <?= in_array($localeCode, $siteLocales, true) ? 'checked' : '' ?>>
+                            <span><?= $text('language.locales.' . $localeCode) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                    <span class="mv-admin-field-help"><?= $text('language.available_help') ?></span>
+                </div>
+            </div>
 
+            <div class="mv-admin-settings-section">
+                <div class="mv-admin-settings-section-heading">
+                    <h3><?= $text('seo.title') ?></h3>
+                </div>
                 <div class="mv-admin-field">
+                    <label for="site_url"><?= $text('seo.site_url.label') ?></label>
+                    <input type="url" id="site_url" name="site_url" placeholder="https://community.example.org"
+                        value="<?= $e($settings['site_url'] ?? '') ?>">
+                    <span class="mv-admin-field-help">
+                        <?= $text('seo.site_url.help_before') ?> <strong>https://</strong>.
+                        <?= $text('seo.site_url.help_after') ?>
+                    </span>
+                </div>
+                <div class="mv-admin-field">
+                    <label for="meta_description"><?= $text('seo.meta_description.label') ?></label>
+                    <textarea id="meta_description" name="meta_description" rows="4" maxlength="320"
+                        placeholder="<?= $text('seo.meta_description.placeholder') ?>"><?= $e($settings['meta_description'] ?? '') ?></textarea>
+                    <span class="mv-admin-field-help"><?= $text('seo.meta_description.help') ?></span>
+                </div>
+            </div>
+        </section>
 
+        <section class="mv-admin-card mv-settings-group" id="settings-appearance" tabindex="-1">
+            <h2><?= $text('sections.appearance') ?></h2>
+            <div class="mv-admin-settings-section">
+                <div class="mv-admin-field">
+                    <label for="site_theme"><?= $text('brand.theme.label') ?></label>
+                    <select id="site_theme" name="site_theme">
+                        <?php foreach (($themes ?? []) as $themeOption): ?>
+                            <option value="<?= $e($themeOption) ?>"
+                                <?= ($settings['site_theme'] ?? 'default') === $themeOption ? 'selected' : '' ?>>
+                                <?= $e(ucfirst($themeOption)) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="mv-admin-field">
                     <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="header_show_brand_text"
-                            value="1"
-                            <?= (($settings['header_show_brand_text'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.brand.header_text.label'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
+                        <input type="checkbox" name="header_show_brand_text" value="1" <?= $checked('header_show_brand_text') ?>>
+                        <span><?= $text('brand.header_text.label') ?></span>
                     </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.header_text.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
+                    <span class="mv-admin-field-help"><?= $text('brand.header_text.help') ?></span>
                 </div>
+            </div>
 
-                <div class="mv-admin-field">
+            <div class="mv-admin-settings-section">
+                <?php foreach ($brandAssets as $key => [$asset, $accept]): ?>
+                    <?php $field = 'site_' . $key; ?>
+                    <div class="mv-admin-field">
+                        <label for="<?= $field ?>"><?= $text('brand.' . $key . '.label') ?></label>
+                        <?php if (!empty($settings[$field])): ?>
+                            <div class="mv-admin-brand-preview">
+                                <img src="/storage/brand/<?= $e($settings[$field]) ?>"
+                                    alt="<?= $text('brand.' . $key . '.alt') ?>">
+                            </div>
+                            <button type="submit" class="mv-admin-button is-danger" name="asset" value="<?= $asset ?>"
+                                formaction="/admin/settings/brand/delete" formmethod="post" formnovalidate
+                                onclick="return confirm(<?= $e(json_encode($t('admin.settings.brand.' . $key . '.delete_confirm'))) ?>)">
+                                <?= $text('brand.' . $key . '.delete') ?>
+                            </button>
+                        <?php endif; ?>
+                        <input type="file" id="<?= $field ?>" name="<?= $field ?>" accept="<?= $accept ?>">
+                        <span class="mv-admin-field-help"><?= $text('brand.' . $key . '.help') ?></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
 
-                    <label for="site_logo">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.logo.label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <?php if (!empty($settings['site_logo'])): ?>
-
-                        <div class="mv-admin-brand-preview">
-
-                            <img
-                                src="/storage/brand/<?= htmlspecialchars(
-                                    $settings['site_logo'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>"
-                                alt="<?= htmlspecialchars(
-                                    $t('admin.settings.brand.logo.alt'),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>">
-
+        <section class="mv-admin-card mv-settings-group" id="settings-content" tabindex="-1">
+            <h2><?= $text('sections.content') ?></h2>
+            <?php foreach (['chanzine', 'events'] as $channel): ?>
+                <div class="mv-admin-settings-section">
+                    <div class="mv-admin-settings-section-heading">
+                        <h3><?= $text($channel . '.title') ?></h3>
+                    </div>
+                    <div class="mv-admin-field">
+                        <label class="admin-checkbox">
+                            <input type="checkbox" name="<?= $channel ?>_user_submissions_enabled" value="1"
+                                <?= $checked($channel . '_user_submissions_enabled', '0') ?>>
+                            <span><?= $text($channel . '.user_submissions') ?></span>
+                        </label>
+                        <span class="mv-admin-field-help"><?= $text($channel . '.user_submissions_help') ?></span>
+                    </div>
+                    <?php if ($channel === 'chanzine'): ?>
+                        <div class="mv-admin-field">
+                            <label for="chanzine_ping_author_name"><?= $text('chanzine.ping_author_name') ?></label>
+                            <input type="text" id="chanzine_ping_author_name" name="chanzine_ping_author_name"
+                                value="<?= $e($settings['chanzine_ping_author_name'] ?? 'Chanzine') ?>" maxlength="100">
+                            <span class="mv-admin-field-help"><?= $text('chanzine.ping_author_name_help') ?></span>
                         </div>
-
-                        <button
-                            type="submit"
-                            name="asset"
-                            value="logo"
-                            formaction="/admin/settings/brand/delete"
-                            formmethod="post"
-                            class="mv-admin-button is-danger"
-                            onclick="return confirm(<?= htmlspecialchars(
-                                json_encode(
-                                    $t('admin.settings.brand.logo.delete_confirm'),
-                                    JSON_UNESCAPED_UNICODE
-                                    | JSON_UNESCAPED_SLASHES
-                                ),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>);">
-
-                            <?= htmlspecialchars(
-                                $t('admin.settings.brand.logo.delete'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-
-                        </button>
-
                     <?php endif; ?>
-
-                    <input
-                        type="file"
-                        id="site_logo"
-                        name="site_logo"
-                        accept=".png,.jpg,.jpeg,.webp,.svg">
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.logo.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
                 </div>
+            <?php endforeach; ?>
 
-                <div class="mv-admin-field">
-
-                    <label for="site_favicon">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.favicon.label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
+            <div class="mv-admin-settings-section">
+                <div class="mv-admin-settings-section-heading">
+                    <h3><?= $text('media.title') ?></h3>
+                </div>
+                <?php foreach (['audio', 'video'] as $kind): ?>
+                    <?php $limit = 'media_' . $kind . '_max_mb'; ?>
+                    <div class="mv-admin-field">
+                        <label class="admin-checkbox">
+                            <input type="checkbox" name="media_<?= $kind ?>_upload_enabled" value="1"
+                                <?= $checked('media_' . $kind . '_upload_enabled') ?>>
+                            <span><?= $text('media.' . $kind . '.enable') ?></span>
+                        </label>
+                        <span class="mv-admin-field-help"><?= $text('media.' . $kind . '.enable_help') ?></span>
+                    </div>
+                    <div class="mv-admin-field">
+                        <label for="<?= $limit ?>"><?= $text('media.' . $kind . '.limit_label') ?></label>
+                        <input type="number" id="<?= $limit ?>" name="<?= $limit ?>" min="1" step="1" required
+                            value="<?= $e($settings[$limit] ?? '50') ?>">
+                    </div>
+                <?php endforeach; ?>
+                <div class="mv-admin-field mv-settings-wide">
+                    <label class="admin-checkbox">
+                        <input type="checkbox" name="media_require_text_with_audio_video" value="1"
+                            <?= $checked('media_require_text_with_audio_video') ?>>
+                        <span><?= $text('media.require_text.label') ?></span>
                     </label>
-
-                    <?php if (!empty($settings['site_favicon'])): ?>
-
-                        <div class="mv-admin-brand-preview">
-
-                            <img
-                                src="/storage/brand/<?= htmlspecialchars(
-                                    $settings['site_favicon'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>"
-                                alt="<?= htmlspecialchars(
-                                    $t('admin.settings.brand.favicon.alt'),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>">
-
-                        </div>
-
-                        <button
-                            type="submit"
-                            name="asset"
-                            value="favicon"
-                            formaction="/admin/settings/brand/delete"
-                            formmethod="post"
-                            class="mv-admin-button is-danger"
-                            onclick="return confirm(<?= htmlspecialchars(
-                                json_encode(
-                                    $t('admin.settings.brand.favicon.delete_confirm'),
-                                    JSON_UNESCAPED_UNICODE
-                                    | JSON_UNESCAPED_SLASHES
-                                ),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>);">
-
-                            <?= htmlspecialchars(
-                                $t('admin.settings.brand.favicon.delete'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-
-                        </button>
-
-                    <?php endif; ?>
-
-                    <input
-                        type="file"
-                        id="site_favicon"
-                        name="site_favicon"
-                        accept=".ico,.png,.svg">
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.favicon.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
+                    <span class="mv-admin-field-help"><?= $text('media.require_text.help') ?></span>
                 </div>
+            </div>
+        </section>
 
+        <section class="mv-admin-card mv-settings-group" id="settings-services" tabindex="-1">
+            <h2><?= $text('sections.services') ?></h2>
+            <div class="mv-admin-settings-section">
                 <div class="mv-admin-field">
-
-                    <label for="site_apple_touch_icon">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.apple_touch_icon.label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
+                    <label class="admin-checkbox">
+                        <input type="checkbox" id="askverse_enabled" name="askverse_enabled" value="1" <?= $checked('askverse_enabled') ?>>
+                        <span><?= $text('modules.askverse.label') ?></span>
                     </label>
-
-                    <?php if (!empty($settings['site_apple_touch_icon'])): ?>
-
-                        <div class="mv-admin-brand-preview">
-
-                            <img
-                                src="/storage/brand/<?= htmlspecialchars(
-                                    $settings['site_apple_touch_icon'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>"
-                                alt="<?= htmlspecialchars(
-                                    $t('admin.settings.brand.apple_touch_icon.alt'),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>">
-
-                        </div>
-
-                        <button
-                            type="submit"
-                            name="asset"
-                            value="apple-touch-icon"
-                            formaction="/admin/settings/brand/delete"
-                            formmethod="post"
-                            class="mv-admin-button is-danger"
-                            onclick="return confirm(<?= htmlspecialchars(
-                                json_encode(
-                                    $t('admin.settings.brand.apple_touch_icon.delete_confirm'),
-                                    JSON_UNESCAPED_UNICODE
-                                    | JSON_UNESCAPED_SLASHES
-                                ),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>);">
-
-                            <?= htmlspecialchars(
-                                $t('admin.settings.brand.apple_touch_icon.delete'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-
-                        </button>
-
-                    <?php endif; ?>
-
-                    <input
-                        type="file"
-                        id="site_apple_touch_icon"
-                        name="site_apple_touch_icon"
-                        accept=".png">
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.apple_touch_icon.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
+                    <span class="mv-admin-field-help"><?= $text('modules.askverse.help') ?></span>
                 </div>
-
-                <div class="mv-admin-field">
-
-                    <label for="site_og_image">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.og_image.label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <?php if (!empty($settings['site_og_image'])): ?>
-
-                        <div class="mv-admin-brand-preview">
-
-                            <img
-                                src="/storage/brand/<?= htmlspecialchars(
-                                    $settings['site_og_image'],
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>"
-                                alt="<?= htmlspecialchars(
-                                    $t('admin.settings.brand.og_image.alt'),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>">
-
-                        </div>
-
-                        <button
-                            type="submit"
-                            name="asset"
-                            value="opengraph"
-                            formaction="/admin/settings/brand/delete"
-                            formmethod="post"
-                            class="mv-admin-button is-danger"
-                            onclick="return confirm(<?= htmlspecialchars(
-                                json_encode(
-                                    $t('admin.settings.brand.og_image.delete_confirm'),
-                                    JSON_UNESCAPED_UNICODE
-                                    | JSON_UNESCAPED_SLASHES
-                                ),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>);">
-
-                            <?= htmlspecialchars(
-                                $t('admin.settings.brand.og_image.delete'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-
-                        </button>
-
-                    <?php endif; ?>
-
-                    <input
-                        type="file"
-                        id="site_og_image"
-                        name="site_og_image"
-                        accept=".jpg,.jpeg,.png,.webp">
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.brand.og_image.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
             </div>
 
             <div class="mv-admin-settings-section">
-
                 <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.seo.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.seo.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
+                    <h3><?= $text('crypto.title') ?></h3>
                 </div>
-
-                <div class="mv-admin-field">
-
-                    <label for="site_url">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.seo.site_url.label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <input
-                        type="url"
-                        id="site_url"
-                        name="site_url"
-                        placeholder="https://community.example.org"
-                        value="<?= htmlspecialchars(
-                            (string) (
-                                $settings['site_url']
-                                ?? ''
-                            ),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>">
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.seo.site_url.help_before'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                        <strong>https://</strong>.
-                        <?= htmlspecialchars(
-                            $t('admin.settings.seo.site_url.help_after'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label for="meta_description">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.seo.meta_description.label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <textarea
-                        id="meta_description"
-                        name="meta_description"
-                        rows="4"
-                        maxlength="320"
-                        placeholder="<?= htmlspecialchars(
-                            $t('admin.settings.seo.meta_description.placeholder'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>"><?= htmlspecialchars(
-                            (string) (
-                                $settings['meta_description']
-                                ?? ''
-                            ),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?></textarea>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.seo.meta_description.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
+                <?php foreach (['enable' => 'enabled', 'profiles' => 'profiles_enabled', 'pings' => 'pings_enabled'] as $key => $suffix): ?>
+                    <div class="mv-admin-field<?= $key === 'enable' ? ' mv-settings-wide' : '' ?>">
+                        <label class="admin-checkbox">
+                            <input type="checkbox" name="crypto_tips_<?= $suffix ?>" value="1"
+                                <?= $checked('crypto_tips_' . $suffix, $key === 'enable' ? '0' : '1') ?>>
+                            <span><?= $text('crypto.' . $key . '.label') ?></span>
+                        </label>
+                        <span class="mv-admin-field-help"><?= $text('crypto.' . $key . '.help') ?></span>
+                    </div>
+                <?php endforeach; ?>
             </div>
 
             <div class="mv-admin-settings-section">
-
                 <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.github.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.github.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
+                    <h3><?= $text('github.title') ?></h3>
+                    <p><?= $text('github.description') ?></p>
                 </div>
-
                 <div class="mv-admin-field">
-
-                    <label for="github_api_token">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.github.token_label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <input
-                        type="password"
-                        id="github_api_token"
-                        name="github_api_token"
-                        value=""
-                        autocomplete="new-password"
-                        placeholder="<?= htmlspecialchars(
-                            !empty($settings['github_api_token'])
-                                ? $t('admin.settings.github.token_configured')
-                                : $t('admin.settings.github.token_placeholder'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>"
-                    >
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.github.token_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
+                    <label for="github_api_token"><?= $text('github.token_label') ?></label>
+                    <input type="password" id="github_api_token" name="github_api_token" value=""
+                        autocomplete="new-password" placeholder="<?= $text(!empty($settings['github_api_token'])
+                            ? 'github.token_configured' : 'github.token_placeholder') ?>">
+                    <span class="mv-admin-field-help"><?= $text('github.token_help') ?></span>
                 </div>
-
             </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.modules.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.modules.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            id="askverse_enabled"
-                            name="askverse_enabled"
-                            value="1"
-                            <?= (($settings['askverse_enabled'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.modules.askverse.label'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.modules.askverse.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.navigation.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.navigation.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="navigation_show_ping"
-                            value="1"
-                            <?= (($settings['navigation_show_ping'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.navigation.ping'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="navigation_show_members"
-                            value="1"
-                            <?= (($settings['navigation_show_members'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.navigation.members'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="navigation_show_chanzine"
-                            value="1"
-                            <?= (($settings['navigation_show_chanzine'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.navigation.chanzine'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="navigation_show_events"
-                            value="1"
-                            <?= (($settings['navigation_show_events'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.navigation.events'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="navigation_show_faq"
-                            value="1"
-                            <?= (($settings['navigation_show_faq'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.navigation.faq'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.navigation.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="navigation_show_askverse"
-                            value="1"
-                            <?= (($settings['navigation_show_askverse'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.navigation.askverse'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                </div>
-
-            </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.pages_navigation.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.pages_navigation.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="pages_navigation_main"
-                            value="1"
-                            <?= (($settings['pages_navigation_main'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.pages_navigation.enable'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.pages_navigation.help_before'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                        <strong><?= htmlspecialchars(
-                            $t('admin.settings.pages_navigation.main_menu'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?></strong>,
-                        <?= htmlspecialchars(
-                            $t('admin.settings.pages_navigation.help_after'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="media_audio_upload_enabled"
-                            value="1"
-                            <?= (($settings['media_audio_upload_enabled'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.media.audio.enable'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.audio.enable_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label for="media_audio_max_mb">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.audio.limit_label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <input
-                        type="number"
-                        id="media_audio_max_mb"
-                        name="media_audio_max_mb"
-                        min="1"
-                        step="1"
-                        value="<?= htmlspecialchars(
-                            (string) (
-                                $settings['media_audio_max_mb']
-                                ?? '50'
-                            ),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>"
-                        required>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.audio.limit_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="media_video_upload_enabled"
-                            value="1"
-                            <?= (($settings['media_video_upload_enabled'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.media.video.enable'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.video.enable_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label for="media_video_max_mb">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.video.limit_label'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <input
-                        type="number"
-                        id="media_video_max_mb"
-                        name="media_video_max_mb"
-                        min="1"
-                        step="1"
-                        value="<?= htmlspecialchars(
-                            (string) (
-                                $settings['media_video_max_mb']
-                                ?? '50'
-                            ),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>"
-                        required>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.video.limit_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="media_require_text_with_audio_video"
-                            value="1"
-                            <?= (($settings['media_require_text_with_audio_video'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.media.require_text.label'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.media.require_text.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.chanzine.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.chanzine.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="chanzine_user_submissions_enabled"
-                            value="1"
-                            <?= (($settings['chanzine_user_submissions_enabled'] ?? '0') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.chanzine.user_submissions'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.chanzine.user_submissions_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label for="chanzine_ping_author_name">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.chanzine.ping_author_name'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </label>
-
-                    <input
-                        type="text"
-                        id="chanzine_ping_author_name"
-                        name="chanzine_ping_author_name"
-                        value="<?= htmlspecialchars(
-                            (string) (
-                                $settings['chanzine_ping_author_name']
-                                ?? 'Chanzine'
-                            ),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>"
-                        maxlength="100">
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.chanzine.ping_author_name_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.events.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.events.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="events_user_submissions_enabled"
-                            value="1"
-                            <?= (($settings['events_user_submissions_enabled'] ?? '0') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.events.user_submissions'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.events.user_submissions_help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="mv-admin-settings-section">
-
-                <div class="mv-admin-settings-section-heading">
-
-                    <h2>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.crypto.title'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </h2>
-
-                    <p>
-                        <?= htmlspecialchars(
-                            $t('admin.settings.crypto.description'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </p>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="crypto_tips_enabled"
-                            value="1"
-                            <?= (($settings['crypto_tips_enabled'] ?? '0') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.crypto.enable.label'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.crypto.enable.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="crypto_tips_profiles_enabled"
-                            value="1"
-                            <?= (($settings['crypto_tips_profiles_enabled'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.crypto.profiles.label'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.crypto.profiles.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-                <div class="mv-admin-field">
-
-                    <label class="admin-checkbox">
-
-                        <input
-                            type="checkbox"
-                            name="crypto_tips_pings_enabled"
-                            value="1"
-                            <?= (($settings['crypto_tips_pings_enabled'] ?? '1') === '1')
-                                ? 'checked'
-                                : '' ?>
-                        >
-
-                        <span>
-                            <?= htmlspecialchars(
-                                $t('admin.settings.crypto.pings.label'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>
-                        </span>
-
-                    </label>
-
-                    <span class="mv-admin-field-help">
-                        <?= htmlspecialchars(
-                            $t('admin.settings.crypto.pings.help'),
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="mv-admin-form-actions">
-
-                <button
-                    type="submit"
-                    class="mv-admin-button">
-
-                    <?= htmlspecialchars(
-                        $t('admin.settings.save'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-
-                </button>
-
-            </div>
-
-        </form>
-
-    </section>
-
+        </section>
+        <div class="mv-settings-end">
+            <a href="#settings-top"><?= $text('sections.top') ?></a>
+            <button type="submit" class="mv-admin-button"><?= $text('save') ?></button>
+        </div>
+    </form>
 </section>
 
 <script>
 (() => {
+    const form = document.getElementById('site-settings');
     const home = document.getElementById('site_homepage');
     const enabled = document.getElementById('askverse_enabled');
     const ask = home.querySelector('option[value="askverse"]');
-    if (!ask || !enabled) return;
+    if (ask && enabled) {
+        const sync = () => {
+            if (!enabled.checked && home.value === 'askverse') home.value = 'chat';
+            ask.disabled = !enabled.checked;
+        };
+        enabled.addEventListener('change', sync);
+        sync();
+    }
 
-    const sync = () => {
-        if (!enabled.checked && home.value === 'askverse') home.value = 'chat';
-        ask.disabled = !enabled.checked;
-    };
-    enabled.addEventListener('change', sync);
-    sync();
+    const filter = document.getElementById('settings-filter');
+    const reset = document.getElementById('settings-reset');
+    const result = document.querySelector('.mv-settings-result');
+    const clean = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    // Search labels and hints only. Never index typed values or the titles of published pages.
+    const groups = Array.from(form.querySelectorAll('.mv-settings-group'), group => {
+        const heading = group.querySelector('h2').textContent;
+        const sections = Array.from(group.querySelectorAll('.mv-admin-settings-section'), section => {
+            const labels = section.querySelectorAll('h3, label, .mv-admin-field-label, .mv-admin-field-help, p');
+            const fields = Array.from(labels, label => label.textContent);
+            return { section, text: clean([heading, ...fields].join(' ')) };
+        });
+        return { group, sections };
+    });
+
+    function applyFilter() {
+        const query = clean(filter.value);
+        const words = query.split(/\s+/);
+        let count = 0;
+        for (const { group, sections } of groups) {
+            let matches = 0;
+            for (const { section, text } of sections) {
+                section.hidden = !words.every(word => text.includes(word));
+                if (!section.hidden) matches++;
+            }
+            group.hidden = matches === 0;
+            count += matches;
+        }
+        reset.hidden = !query;
+        result.hidden = !query;
+        result.textContent = !query ? '' : count
+            ? result.dataset.count.replace('{count}', String(count))
+            : result.dataset.empty;
+    }
+
+    function clearFilter() {
+        if (filter.value !== '') {
+            filter.value = '';
+            applyFilter();
+        }
+    }
+
+    const tools = document.querySelector('.mv-settings-tools');
+    filter.addEventListener('input', () => {
+        applyFilter();
+        if (tools.getBoundingClientRect().top <= 1) {
+            document.querySelector('.mv-settings-index').scrollIntoView({ block: 'start' });
+        }
+    });
+    reset.addEventListener('click', () => {
+        clearFilter();
+        filter.focus();
+    });
+    document.querySelector('.mv-settings-index').addEventListener('click', clearFilter);
+    document.querySelector('.mv-settings').addEventListener('click', event => {
+        if (event.target.closest('.mv-admin-alert a')) clearFilter();
+    });
+    // Restore every required field before the browser tries to focus a validation error.
+    form.addEventListener('invalid', clearFilter, true);
+    window.addEventListener('pageshow', applyFilter);
+    filter.parentElement.hidden = false;
+    applyFilter();
 })();
 </script>

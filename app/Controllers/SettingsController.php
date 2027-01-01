@@ -30,6 +30,7 @@ class SettingsController
     {
         if (!$this->auth->check()) {
             $this->response->redirect('/admin/login');
+            return;
         }
 
         if (!$this->auth->can('site')) {
@@ -59,6 +60,7 @@ class SettingsController
     {
         if (!$this->auth->check()) {
             $this->response->redirect('/admin/login');
+            return;
         }
 
         if (!$this->auth->can('site')) {
@@ -88,33 +90,11 @@ class SettingsController
             }
         }
 
-        $this->settings->set(
-            'site_name',
-            (string) $this->request->post('site_name', '')
-        );
-
-        $this->settings->set(
-            'site_tagline',
-            (string) $this->request->post('site_tagline', '')
-        );
-
         $siteTheme = trim(
             (string) $this->request->post(
                 'site_theme',
                 'default'
             )
-        );
-
-        $this->settings->set(
-            'site_theme',
-            $this->themes->resolve($siteTheme)
-        );
-
-        $this->settings->set(
-            'header_show_brand_text',
-            $this->request->post('header_show_brand_text')
-                ? '1'
-                : '0'
         );
 
         $siteUrl = rtrim(
@@ -124,67 +104,6 @@ class SettingsController
 
         $metaDescription = trim(
             (string) $this->request->post('meta_description', '')
-        );
-
-        $this->settings->set(
-            'pages_navigation_main',
-            $this->request->post('pages_navigation_main')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'navigation_show_ping',
-            $this->request->post('navigation_show_ping')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'navigation_show_members',
-            $this->request->post('navigation_show_members')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'navigation_show_chanzine',
-            $this->request->post('navigation_show_chanzine')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'navigation_show_events',
-            $this->request->post('navigation_show_events')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'navigation_show_faq',
-            $this->request->post('navigation_show_faq')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'navigation_show_askverse',
-            $this->request->post('navigation_show_askverse')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'askverse_enabled',
-            $askVerseEnabled ? '1' : '0'
-        );
-
-        $this->settings->set(
-            'media_audio_upload_enabled',
-            $this->request->post('media_audio_upload_enabled')
-                ? '1'
-                : '0'
         );
 
         $audioMaxMb = filter_var(
@@ -206,18 +125,6 @@ class SettingsController
             return;
         }
 
-        $this->settings->set(
-            'media_audio_max_mb',
-            (string) $audioMaxMb
-        );
-
-        $this->settings->set(
-            'media_video_upload_enabled',
-            $this->request->post('media_video_upload_enabled')
-                ? '1'
-                : '0'
-        );
-
         $videoMaxMb = filter_var(
             $this->request->post('media_video_max_mb', 50),
             FILTER_VALIDATE_INT,
@@ -237,32 +144,6 @@ class SettingsController
             return;
         }
 
-        $this->settings->set(
-            'media_video_max_mb',
-            (string) $videoMaxMb
-        );
-
-        $this->settings->set(
-            'media_require_text_with_audio_video',
-            $this->request->post('media_require_text_with_audio_video')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'chanzine_user_submissions_enabled',
-            $this->request->post('chanzine_user_submissions_enabled')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'events_user_submissions_enabled',
-            $this->request->post('events_user_submissions_enabled')
-                ? '1'
-                : '0'
-        );
-
         $chanzinePingAuthorName = trim(
             (string) $this->request->post(
                 'chanzine_ping_author_name',
@@ -273,32 +154,6 @@ class SettingsController
         if ($chanzinePingAuthorName === '') {
             $chanzinePingAuthorName = 'Chanzine';
         }
-
-        $this->settings->set(
-            'chanzine_ping_author_name',
-            $chanzinePingAuthorName
-        );
-
-        $this->settings->set(
-            'crypto_tips_enabled',
-            $this->request->post('crypto_tips_enabled')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'crypto_tips_profiles_enabled',
-            $this->request->post('crypto_tips_profiles_enabled')
-                ? '1'
-                : '0'
-        );
-
-        $this->settings->set(
-            'crypto_tips_pings_enabled',
-            $this->request->post('crypto_tips_pings_enabled')
-                ? '1'
-                : '0'
-        );
 
         $allowedLocales = [
             'it',
@@ -367,29 +222,12 @@ class SettingsController
             return;
         }
 
-        $this->settings->set(
-            'default_locale',
-            $defaultLocale
-        );
-
-        $this->settings->set(
-            'available_locales',
-            implode(',', $availableLocales)
-        );
-
         $githubApiToken = trim(
             (string) $this->request->post(
                 'github_api_token',
                 ''
             )
         );
-
-        if ($githubApiToken !== '') {
-            $this->settings->set(
-                'github_api_token',
-                $githubApiToken
-            );
-        }
 
         if (
             $siteUrl !== ''
@@ -402,9 +240,6 @@ class SettingsController
             $this->response->redirect('/admin/settings');
             return;
         }
-
-        $this->settings->set('site_url', $siteUrl);
-        $this->settings->set('meta_description', $metaDescription);
 
         if (
             isset($_FILES['site_logo'])
@@ -635,6 +470,180 @@ class SettingsController
             $this->settings->set('site_og_image', $filename);
         }
 
+        $this->settings->set(
+            'site_name',
+            (string) $this->request->post('site_name', '')
+        );
+
+        $this->settings->set(
+            'site_tagline',
+            (string) $this->request->post('site_tagline', '')
+        );
+
+        $this->settings->set(
+            'site_theme',
+            $this->themes->resolve($siteTheme)
+        );
+
+        $this->settings->set(
+            'header_show_brand_text',
+            $this->request->post('header_show_brand_text')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'pages_navigation_main',
+            $this->request->post('pages_navigation_main')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'navigation_show_ping',
+            $this->request->post('navigation_show_ping')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'navigation_show_members',
+            $this->request->post('navigation_show_members')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'navigation_show_chanzine',
+            $this->request->post('navigation_show_chanzine')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'navigation_show_events',
+            $this->request->post('navigation_show_events')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'navigation_show_faq',
+            $this->request->post('navigation_show_faq')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'navigation_show_askverse',
+            $this->request->post('navigation_show_askverse')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'askverse_enabled',
+            $askVerseEnabled ? '1' : '0'
+        );
+
+        $this->settings->set(
+            'media_audio_upload_enabled',
+            $this->request->post('media_audio_upload_enabled')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'media_audio_max_mb',
+            (string) $audioMaxMb
+        );
+
+        $this->settings->set(
+            'media_video_upload_enabled',
+            $this->request->post('media_video_upload_enabled')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'media_video_max_mb',
+            (string) $videoMaxMb
+        );
+
+        $this->settings->set(
+            'media_require_text_with_audio_video',
+            $this->request->post('media_require_text_with_audio_video')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'chanzine_user_submissions_enabled',
+            $this->request->post('chanzine_user_submissions_enabled')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'events_user_submissions_enabled',
+            $this->request->post('events_user_submissions_enabled')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'chanzine_ping_author_name',
+            $chanzinePingAuthorName
+        );
+
+        $this->settings->set(
+            'crypto_tips_enabled',
+            $this->request->post('crypto_tips_enabled')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'crypto_tips_profiles_enabled',
+            $this->request->post('crypto_tips_profiles_enabled')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'crypto_tips_pings_enabled',
+            $this->request->post('crypto_tips_pings_enabled')
+                ? '1'
+                : '0'
+        );
+
+        $this->settings->set(
+            'default_locale',
+            $defaultLocale
+        );
+
+        $this->settings->set(
+            'available_locales',
+            implode(',', $availableLocales)
+        );
+
+        if ($githubApiToken !== '') {
+            $this->settings->set(
+                'github_api_token',
+                $githubApiToken
+            );
+        }
+
+        $this->settings->set('site_url', $siteUrl);
+
+        $this->settings->set('meta_description', $metaDescription);
+
+        // Older forms have no chat control. An unchecked current form submits "0".
+        $showChat = $this->request->post('navigation_show_chat');
+        if ($showChat === '0' || $showChat === '1') {
+            $this->settings->set('navigation_show_chat', $showChat);
+        }
+
         if ($home !== null) {
             $this->settings->set('site_homepage', $home);
         }
@@ -662,22 +671,18 @@ class SettingsController
             'logo' => [
                 'setting' => 'site_logo',
                 'pattern' => 'logo.*',
-                'label' => 'Logo',
             ],
             'favicon' => [
                 'setting' => 'site_favicon',
                 'pattern' => 'favicon.*',
-                'label' => 'Favicon',
             ],
             'apple-touch-icon' => [
                 'setting' => 'site_apple_touch_icon',
                 'pattern' => 'apple-touch-icon.*',
-                'label' => 'Apple Touch Icon',
             ],
             'opengraph' => [
                 'setting' => 'site_og_image',
                 'pattern' => 'opengraph.*',
-                'label' => 'Immagine OpenGraph',
             ],
         ];
 
@@ -699,7 +704,7 @@ class SettingsController
 
         $this->session->flash(
             'success',
-            $assets[$asset]['label'] . ' eliminato con successo.'
+            'removed:' . $assets[$asset]['setting']
         );
 
         $this->response->redirect('/admin/settings');

@@ -122,7 +122,36 @@ return [
 		'page' => [
 			'kicker' => 'Sistema',
 			'title' => 'Impostazioni',
-			'description' => 'Configura le impostazioni principali del sito.',
+			'description' => 'Le modifiche a tutte le sezioni si salvano insieme.',
+		],
+
+		'sections' => [
+			'label' => 'Sezioni delle impostazioni',
+			'home' => 'Home e menu',
+			'site' => 'Sito e lingue',
+			'appearance' => 'Tema e immagini',
+			'content' => 'Contenuti e allegati',
+			'services' => 'Funzioni e servizi',
+			'top' => 'Torna in alto',
+		],
+
+		'search' => [
+			'label' => 'Cerca nelle impostazioni',
+			'reset' => 'Azzera',
+			'count' => 'Sezioni corrispondenti ({count}). Il salvataggio include le opzioni nascoste.',
+			'empty' => 'Nessuna impostazione trovata. Prova con un’altra parola.',
+		],
+
+		'errors' => [
+			'available_locales' => 'Seleziona almeno una lingua.',
+			'default_locale' => 'Includi la lingua predefinita tra le lingue disponibili.',
+			'media_audio_max_mb' => 'Imposta un limite audio di almeno 1 MB.',
+			'media_video_max_mb' => 'Imposta un limite video di almeno 1 MB.',
+			'site_url' => 'Inserisci un indirizzo completo, per esempio https://example.org.',
+			'site_logo' => 'Controlla il caricamento del logo e usa PNG, JPEG, WebP o SVG.',
+			'site_favicon' => 'Controlla il caricamento della favicon e usa ICO, PNG o SVG.',
+			'site_apple_touch_icon' => 'Controlla il caricamento dell’icona Apple e usa un file PNG.',
+			'site_og_image' => 'Controlla l’immagine per le condivisioni e usa JPEG, PNG o WebP.',
 		],
 
 		'homepage' => [
@@ -137,7 +166,7 @@ return [
 			'faq' => 'FAQ',
 			'askverse' => 'AskVerse',
 			'register' => 'Registrazione',
-			'help' => 'Scegli cosa mostrare a chi apre il sito. La chat resta disponibile su /chat e dal menu «Entra in chat».',
+			'help' => 'Scegli cosa mostrare a chi apre il sito. La chat resta disponibile su /chat.',
 			'invalid' => 'La pagina scelta non è disponibile. Scegli una sezione attiva o una pagina pubblicata e salva di nuovo.',
 			'missing' => 'La pagina iniziale non è più disponibile. Al suo posto viene mostrato il modulo di ingresso in chat.',
 		],
@@ -152,6 +181,7 @@ return [
 		],
 
 		'success' => [
+			'removed' => 'Immagine rimossa. Le altre impostazioni restano invariate.',
 			'title' => 'Impostazioni salvate.',
 		],
 
@@ -176,7 +206,7 @@ return [
 			'default_label' => 'Lingua predefinita del sito',
 			'default_help' => 'Questa lingua viene utilizzata come predefinita per l’interfaccia del sito.',
 			'available_label' => 'Lingue disponibili',
-			'available_help' => 'Se è disponibile una sola lingua, Monoverse funziona automaticamente come sito monolingua e non mostra alcun selettore di lingua.',
+			'available_help' => 'Se scegli una sola lingua, il selettore scompare. Includi sempre la lingua predefinita.',
 
 			'locales' => [
 				'it' => 'Italiano',
@@ -260,6 +290,8 @@ return [
 		],
 
 		'navigation' => [
+			'chat' => 'Mostra “Entra in chat” nel menu',
+			'chat_help' => 'Per mostrare solo il widget «Entra in chat», togli la spunta. Puoi configurare il widget in Blocchi.',
 			'title' => 'Navigazione principale',
 			'description' => 'Scegli quali sezioni mostrare nel menu di navigazione principale del sito.',
 			'ping' => 'Mostra Ping',
@@ -267,21 +299,22 @@ return [
 			'chanzine' => 'Mostra Chanzine',
 			'events' => 'Mostra Eventi',
 			'faq' => 'Mostra FAQ',
-			'askverse' => 'Mostra AskVerse nel menu',
-			'help' => 'Nascondere una voce dal menu non disabilita la relativa sezione del sito.',
+			'askverse' => 'Mostra AskVerse',
+			'help' => 'Scegli quali voci mostrare nel menu su computer e dispositivi mobili. Le sezioni nascoste restano accessibili dal loro indirizzo.',
 		],
 
 		'pages_navigation' => [
+			'summary' => 'Con una sola pagina compare un collegamento diretto. Con più pagine compare un menu a discesa.',
 			'title' => 'Navigazione pagine',
 			'description' => 'Scegli come rendere accessibili le pagine dinamiche pubblicate.',
-			'enable' => 'Mostra le pagine dinamiche nel menu principale',
+			'enable' => 'Mostra le pagine pubblicate nel menu principale',
 			'help_before' => 'Se scegli',
 			'main_menu' => 'Menu principale',
 			'help_after' => 'una sola pagina verrà mostrata come link diretto; con due o più pagine verrà creato automaticamente un menu a discesa.',
 		],
 
 		'media' => [
-			'title' => 'Allegati audio e video',
+			'title' => 'Ping con audio e video',
 			'description' => 'Configura quali tipi di allegati multimediali possono essere caricati nei Ping e il limite massimo consentito per ciascun file.',
 
 			'audio' => [
@@ -324,7 +357,7 @@ return [
 		],
 
 		'crypto' => [
-			'title' => 'Crypto Tips',
+			'title' => 'Mance Dogecoin',
 			'description' => 'Configura le mance in Dogecoin tra gli utenti della community.',
 
 			'enable' => [

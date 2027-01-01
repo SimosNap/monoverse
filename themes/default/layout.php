@@ -971,14 +971,16 @@ $ogPublishedTime = trim(
 
                 <?php endif; ?>
 
-                <a href="<?= $chatEntryUrl ?>">
-                    <?php if ($withNavIcons): ?><i class="fa-solid fa-hashtag mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
-                    <?= htmlspecialchars(
-                        $t('navigation.join_chat'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </a>
+                <?php if (($settings['navigation_show_chat'] ?? '1') === '1'): ?>
+                    <a href="<?= $chatEntryUrl ?>">
+                        <?php if ($withNavIcons): ?><i class="fa-solid fa-hashtag mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
+                        <?= htmlspecialchars(
+                            $t('navigation.join_chat'),
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+                    </a>
+                <?php endif; ?>
 
             </div>
 

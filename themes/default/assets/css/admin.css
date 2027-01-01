@@ -3859,3 +3859,235 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+/* Site settings */
+.mv-settings [hidden] {
+	display: none !important;
+}
+
+.mv-settings-index,
+.mv-settings-tools,
+.mv-settings-filter,
+.mv-settings-end {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	min-width: 0;
+}
+
+.mv-settings-index {
+	flex-wrap: wrap;
+	gap: .25rem .5rem;
+}
+
+.mv-settings-index a,
+.mv-settings-end a {
+	display: inline-flex;
+	align-items: center;
+	gap: .45rem;
+	padding: .5rem .625rem;
+	font-size: .8125rem;
+	font-weight: 650;
+	border-radius: var(--mv-radius);
+	text-decoration: none;
+	color: var(--mv-link);
+}
+
+.mv-settings-index a:hover,
+.mv-settings-end a:hover {
+	background: #e9f6f1;
+	text-decoration: underline;
+}
+
+.mv-settings-tools {
+	justify-content: space-between;
+	background: var(--mv-bg);
+	padding: .75rem 0;
+}
+
+.mv-settings-tools > .mv-admin-button {
+	margin-left: auto;
+	border-color: var(--mv-cta);
+	color: var(--mv-surface);
+	background: var(--mv-cta);
+}
+
+.mv-settings-tools > .mv-admin-button:hover {
+	background: var(--mv-ink);
+}
+
+.mv-settings-filter {
+	flex: 1;
+	position: relative;
+	max-width: 30rem;
+}
+
+.mv-settings-filter i {
+	position: absolute;
+	left: .75rem;
+	pointer-events: none;
+	font-size: .8125rem;
+	color: var(--mv-muted);
+}
+
+.mv-settings-filter input {
+	min-width: 0;
+	width: 100%;
+	min-height: var(--admin-control-height);
+	box-sizing: border-box;
+	font-size: var(--admin-field-size);
+	background: var(--mv-surface);
+	color: var(--mv-ink);
+	border: 1px solid var(--mv-border);
+	border-radius: var(--mv-radius);
+	padding: .45rem .625rem .45rem 2rem;
+}
+
+.mv-settings-result {
+	margin: 0 0 .75rem;
+	font-size: .875rem;
+	color: var(--mv-muted);
+}
+
+.mv-settings-group,
+.mv-settings-end {
+	grid-column: 1 / -1;
+}
+
+.mv-settings-group {
+	display: grid;
+	grid-template-columns: inherit;
+	gap: var(--mv-gap);
+	overflow-wrap: anywhere;
+}
+
+.mv-settings-group > h2 {
+	grid-column: 1 / -1;
+	color: var(--mv-ink);
+	margin: 0;
+	font-size: 1.125rem;
+	line-height: 1.3;
+	letter-spacing: -.015em;
+}
+
+.mv-settings-group:target {
+	border-color: var(--mv-primary);
+}
+
+.mv-settings-group .mv-admin-settings-section-heading h3 {
+	font-size: .9375rem;
+	font-weight: 700;
+	margin: 0;
+}
+
+.mv-settings-group .mv-admin-settings-section-heading p {
+	font-size: .8125rem;
+	margin-top: .2rem;
+}
+
+.mv-settings-group .mv-admin-settings-section:first-of-type {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.mv-settings-group .mv-admin-settings-section > .mv-admin-field:first-child + .mv-admin-field:last-child {
+	grid-column: auto;
+}
+
+.mv-settings-group .mv-admin-field:only-child,
+.mv-settings-wide {
+	grid-column: 1 / -1;
+}
+
+.mv-settings-group :is(input, select, textarea) {
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.mv-settings-group input[type="checkbox"] {
+	flex: none;
+	accent-color: var(--mv-link);
+}
+
+.mv-settings-chat {
+	background: var(--mv-bg);
+	padding: var(--admin-row);
+	border-radius: var(--mv-radius);
+}
+
+.mv-settings-links {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: .5rem var(--mv-gap);
+}
+
+@media (min-width: 42rem) {
+    .mv-settings-links {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.mv-settings-end {
+	justify-content: space-between;
+}
+
+@media (min-height: 32rem) {
+	.mv-settings-end .mv-admin-button {
+		display: none;
+	}
+
+	.mv-settings-tools {
+		position: sticky;
+		top: 0;
+		z-index: 3;
+	}
+
+	.mv-settings-group,
+	.mv-settings-group :is([id], input, select, textarea) {
+		scroll-margin-top: 5rem;
+	}
+}
+
+@media (max-width: 36rem) {
+	.mv-settings-index {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.mv-settings-index a {
+		padding: .45rem .25rem;
+		overflow-wrap: anywhere;
+	}
+
+	.mv-settings-tools {
+		flex-wrap: wrap;
+	}
+
+	.mv-settings-filter {
+		flex-basis: 100%;
+		max-width: none;
+	}
+
+	.mv-settings-tools > .mv-admin-button {
+		width: 100%;
+		background: var(--mv-surface);
+		color: var(--mv-ink);
+		border-color: var(--mv-border);
+	}
+
+	.mv-settings-tools > .mv-admin-button:hover {
+		background: var(--mv-surface);
+		color: var(--mv-link);
+		border-color: var(--mv-primary);
+	}
+
+	.mv-settings-group,
+	.mv-settings-group :is([id], input, select, textarea) {
+		scroll-margin-top: 8rem;
+	}
+
+	.mv-settings-filter input,
+	.mv-settings .mv-admin-settings-form :is(input:not([type="checkbox"]), select, textarea) {
+		font-size: 1rem;
+	}
+}

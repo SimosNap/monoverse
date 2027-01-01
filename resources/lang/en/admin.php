@@ -122,7 +122,36 @@ return [
 		'page' => [
 			'kicker' => 'System',
 			'title' => 'Settings',
-			'description' => 'Configure the main site settings.',
+			'description' => 'Save once to update all sections.',
+		],
+
+		'sections' => [
+			'label' => 'Settings sections',
+			'home' => 'Home and menu',
+			'site' => 'Site and languages',
+			'appearance' => 'Theme and images',
+			'content' => 'Content and uploads',
+			'services' => 'Features and services',
+			'top' => 'Back to top',
+		],
+
+		'search' => [
+			'label' => 'Search settings',
+			'reset' => 'Clear',
+			'count' => 'Sections matching your search ({count}). Saving includes hidden settings.',
+			'empty' => 'No matching settings. Try another word.',
+		],
+
+		'errors' => [
+			'available_locales' => 'Select at least one language.',
+			'default_locale' => 'Include the default language in the available languages.',
+			'media_audio_max_mb' => 'Set an audio limit of at least 1 MB.',
+			'media_video_max_mb' => 'Set a video limit of at least 1 MB.',
+			'site_url' => 'Enter a complete address, such as https://example.org.',
+			'site_logo' => 'Check the logo upload and use PNG, JPEG, WebP or SVG.',
+			'site_favicon' => 'Check the favicon upload and use ICO, PNG or SVG.',
+			'site_apple_touch_icon' => 'Check the Apple Touch Icon upload and use a PNG file.',
+			'site_og_image' => 'Check the sharing image and use JPEG, PNG or WebP.',
 		],
 
 		'homepage' => [
@@ -137,7 +166,7 @@ return [
 			'faq' => 'FAQ',
 			'askverse' => 'AskVerse',
 			'register' => 'Registration',
-			'help' => 'Choose what visitors see when they open your site. Chat is always available at /chat and through “Join chat” in the menu.',
+			'help' => 'Choose what visitors see when they open your site. Chat stays available at /chat.',
 			'invalid' => 'This page is unavailable. Choose an active section or a published page and save again.',
 			'missing' => 'Your home page is no longer available. Visitors will see the chat sign-in form instead.',
 		],
@@ -152,6 +181,7 @@ return [
 		],
 
 		'success' => [
+			'removed' => 'Image removed. Other settings are unchanged.',
 			'title' => 'Settings saved.',
 		],
 
@@ -176,7 +206,7 @@ return [
 			'default_label' => 'Default site language',
 			'default_help' => 'This language is used as the default for the site interface.',
 			'available_label' => 'Available languages',
-			'available_help' => 'If only one language is available, Monoverse automatically works as a monolingual site and does not display a language selector.',
+			'available_help' => 'Choose one language to hide the language switcher. Always include the default language.',
 
 			'locales' => [
 				'it' => 'Italiano',
@@ -260,6 +290,8 @@ return [
 		],
 
 		'navigation' => [
+			'chat' => 'Show “Join chat” in the menu',
+			'chat_help' => 'Clear this box to show only the “Join chat” widget. You can configure the widget in Blocks.',
 			'title' => 'Main navigation',
 			'description' => 'Choose which sections are shown in the site main navigation menu.',
 			'ping' => 'Show Ping',
@@ -267,21 +299,22 @@ return [
 			'chanzine' => 'Show Chanzine',
 			'events' => 'Show Events',
 			'faq' => 'Show FAQ',
-			'askverse' => 'Show AskVerse in navigation',
-			'help' => 'Hiding an item from the menu does not disable the related site section.',
+			'askverse' => 'Show AskVerse',
+			'help' => 'Choose which links appear in the desktop and mobile menus. Hidden sections remain accessible at their own addresses.',
 		],
 
 		'pages_navigation' => [
+			'summary' => 'One page appears as a direct link. Multiple pages appear in a drop-down menu.',
 			'title' => 'Page navigation',
 			'description' => 'Choose how published dynamic pages are made accessible.',
-			'enable' => 'Show dynamic pages in the main menu',
+			'enable' => 'Show published pages in the main menu',
 			'help_before' => 'If you choose',
 			'main_menu' => 'Main menu',
 			'help_after' => 'a single page will be shown as a direct link; with two or more pages, a dropdown menu will be created automatically.',
 		],
 
 		'media' => [
-			'title' => 'Audio and video attachments',
+			'title' => 'Audio and video in Pings',
 			'description' => 'Configure which media attachment types can be uploaded to Pings and the maximum allowed size for each file.',
 
 			'audio' => [
@@ -324,7 +357,7 @@ return [
 		],
 
 		'crypto' => [
-			'title' => 'Crypto Tips',
+			'title' => 'Dogecoin tips',
 			'description' => 'Configure Dogecoin tips between community users.',
 
 			'enable' => [

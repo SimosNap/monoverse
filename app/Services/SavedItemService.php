@@ -89,6 +89,35 @@ class SavedItemService
 		) !== false;
 	}
 
+	public function savedUuidSet(
+		string $userSub,
+		string $objectType,
+		array $objectUuids
+	): array {
+		$saved = [];
+
+		foreach (array_chunk(array_unique($objectUuids), 500) as $uuids) {
+			$placeholders = implode(', ', array_fill(0, count($uuids), '?'));
+
+			$rows = $this->database->fetchAll(
+				'
+				SELECT object_uuid
+				FROM community_saved_items
+				WHERE user_sub = ?
+				  AND object_type = ?
+				  AND object_uuid IN (' . $placeholders . ')
+				',
+				[$userSub, $objectType, ...$uuids]
+			);
+
+			foreach ($rows as $row) {
+				$saved[strtolower($row['object_uuid'])] = true;
+			}
+		}
+
+		return $saved;
+	}
+
 	public function findByUser(string $userSub): array
 	{
 		return $this->database->fetchAll(

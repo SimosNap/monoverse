@@ -347,15 +347,13 @@ class PingController extends BaseController
 			$profile = $this->profiles->findBySub($user['sub']);
 		}
 
+		$savedUuids = $currentSub !== null
+			? $this->savedItems->savedUuidSet($currentSub, 'post', array_column($posts, 'uuid'))
+			: [];
+
 		foreach ($posts as &$post) {
 
-			$post['is_saved'] = $currentSub !== null
-			? $this->savedItems->isSaved(
-				$currentSub,
-				'post',
-				(string) $post['uuid']
-			)
-			: false;
+			$post['is_saved'] = isset($savedUuids[strtolower((string) $post['uuid'])]);
 
 			$post['published_at_formatted'] = DateHelper::timeAgo(
 				$post['published_at'],
@@ -723,15 +721,13 @@ class PingController extends BaseController
 
 		}
 
+		$savedUuids = $currentSub !== null
+			? $this->savedItems->savedUuidSet($currentSub, 'post', array_column($posts, 'uuid'))
+			: [];
+
 		foreach ($posts as &$post) {
 
-			$post['is_saved'] = $currentSub !== null
-				? $this->savedItems->isSaved(
-					$currentSub,
-					'post',
-					(string) $post['uuid']
-				)
-				: false;
+			$post['is_saved'] = isset($savedUuids[strtolower((string) $post['uuid'])]);
 
 			$post['published_at_formatted'] = DateHelper::timeAgo(
 				$post['published_at'],

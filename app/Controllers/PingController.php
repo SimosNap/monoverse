@@ -9,6 +9,7 @@ use Monoverse\Core\Session;
 use Monoverse\Core\View;
 use Monoverse\Helpers\DateHelper;
 use Monoverse\Services\CommentService;
+use Monoverse\Services\CommunityService;
 use Monoverse\Services\NotificationService;
 use Monoverse\Services\PostService;
 use Monoverse\Services\ProfileService;
@@ -33,6 +34,7 @@ class PingController extends BaseController
 		private VoteService $votes,
 		private SavedItemService $savedItems,
 		private SimosNapService $simosnap,
+		private CommunityService $community,
 		private AuthorizationService $authorization,
 		private BlockManager $blocks,
 		private Config $config,
@@ -135,6 +137,104 @@ class PingController extends BaseController
 				'offline' => $this->translator->translate('common.presence.offline'),
 			],
 		]);
+	}
+
+	private ?array $activityRanking = null;
+	private ?string $activityBatch = null;
+
+	private function pingWidgets(string $page): array
+	{
+		$context = ['pingActivity' => $this->activityWidget(...)];
+		$areas = [
+			'beforeContent' => $this->blocks->renderArea($page, 'before-content', $context),
+			'sidebar' => $this->blocks->renderArea($page, 'sidebar', $context),
+			'afterContent' => $this->blocks->renderArea($page, 'after-content', $context),
+		];
+
+		if ($this->activityBatch !== null) {
+			$this->view->share('blockJsFiles', ['ping-activity']);
+		}
+
+		return $areas;
+	}
+
+	private function activityWidget(array $options): array
+	{
+		$this->activityRanking ??= $this->community->pingActivity();
+
+		if ($this->activityRanking['state'] === 'ready') {
+			return ['users' => array_slice($this->activityRanking['users'], 0, $options['limit'])];
+		}
+
+		$batches = $this->session->get('ping.activity', []);
+
+		if ($this->activityBatch === null) {
+			$batches = array_filter(
+				$batches,
+				static fn (array $batch): bool => $batch['expires'] > time()
+			);
+			$batches = array_slice($batches, -7, null, true);
+			$this->activityBatch = bin2hex(random_bytes(12));
+			$batches[$this->activityBatch] = [
+				'expires' => time() + 300,
+				'remaining' => 50,
+				'widgets' => [],
+			];
+		}
+
+		$index = count($batches[$this->activityBatch]['widgets']);
+		$batches[$this->activityBatch]['widgets'][] = $options;
+		$this->session->set('ping.activity', $batches);
+
+		return ['activityBatch' => $this->activityBatch, 'activityIndex' => $index];
+	}
+
+	public function activity(): void
+	{
+		$this->response->header('Cache-Control', 'private, no-store');
+		$id = $_POST['batch'] ?? null;
+		$batches = $this->session->get('ping.activity', []);
+		$batch = is_string($id) ? ($batches[$id] ?? null) : null;
+
+		if ($batch === null || $batch['expires'] <= time()) {
+			$this->response->json(['widgets' => []], 404);
+			return;
+		}
+
+		unset($batches[$id]);
+		$next = null;
+
+		if (--$batch['remaining'] > 0) {
+			$next = bin2hex(random_bytes(12));
+			$batches[$next] = $batch;
+		}
+
+		$this->session->set('ping.activity', $batches);
+
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_write_close();
+		}
+
+		$result = $this->community->pingActivity(true);
+
+		if ($result['state'] === 'pending' && $next !== null && $batch['expires'] > time()) {
+			$this->response->json(['next' => $next], 202);
+			return;
+		}
+
+		if ($result['state'] !== 'ready') {
+			$this->response->json(['widgets' => []], 503);
+			return;
+		}
+
+		$widgets = [];
+
+		foreach ($batch['widgets'] as $widget) {
+			$widget['users'] = array_slice($result['users'], 0, $widget['limit']);
+			$widgets[] = $this->view->partial('community/most-active-users', $widget);
+		}
+
+		$this->response->json(['widgets' => $widgets]);
 	}
 
 	public function index(): void
@@ -283,20 +383,7 @@ class PingController extends BaseController
 
 		unset($post);
 
-		$widgetAreas = [
-			'beforeContent' => $this->blocks->renderArea(
-				'ping',
-				'before-content'
-			),
-			'sidebar' => $this->blocks->renderArea(
-				'ping',
-				'sidebar'
-			),
-			'afterContent' => $this->blocks->renderArea(
-				'ping',
-				'after-content'
-			),
-		];
+		$widgetAreas = $this->pingWidgets('ping');
 
 		$this->render('ping', [
 			'title' => 'Ping',
@@ -707,20 +794,7 @@ class PingController extends BaseController
 			return;
 		}
 
-		$widgetAreas = [
-			'beforeContent' => $this->blocks->renderArea(
-				'ping-show',
-				'before-content'
-			),
-			'sidebar' => $this->blocks->renderArea(
-				'ping-show',
-				'sidebar'
-			),
-			'afterContent' => $this->blocks->renderArea(
-				'ping-show',
-				'after-content'
-			),
-		];
+		$widgetAreas = $this->pingWidgets('ping-show');
 
 		$post['is_saved'] = $currentSub !== null
 		? $this->savedItems->isSaved(

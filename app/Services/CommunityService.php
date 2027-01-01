@@ -247,6 +247,16 @@ final class CommunityService
     public function mostActiveUsers(
         int $limit = 5
     ): array {
+        return $this->rankActiveUsers($limit, null)['users'];
+    }
+
+    public function pingActivity(bool $refresh = false): array
+    {
+        return $this->rankActiveUsers(20, $refresh ? 3 : 0);
+    }
+
+    private function rankActiveUsers(int $limit, ?int $budget): array
+    {
         $limit = max(
             1,
             min(20, $limit)
@@ -260,7 +270,7 @@ final class CommunityService
         );
 
         if ($channel === '') {
-            return [];
+            return ['state' => 'ready', 'users' => []];
         }
 
         $candidates = $this->profiles->mostActiveProfiles(
@@ -268,7 +278,7 @@ final class CommunityService
         );
 
         if ($candidates === []) {
-            return [];
+            return ['state' => 'ready', 'users' => []];
         }
 
         $users = [];
@@ -286,10 +296,27 @@ final class CommunityService
                 continue;
             }
 
-            $activity = $this->simosnap->getActivity(
-                $username,
-                $channel
-            );
+            if ($budget === null) {
+                $activity = $this->simosnap->getActivity($username, $channel);
+            } else {
+                $activity = $this->simosnap->findActivity($username, $channel, cacheOnly: true);
+
+                if ($activity === null) {
+                    if ($budget === 0) {
+                        return ['state' => 'pending'];
+                    }
+
+                    --$budget;
+                    $activity = $this->simosnap->findActivity($username, $channel);
+
+                    if (
+                        $activity === null
+                        || $this->simosnap->findActivity($username, $channel, cacheOnly: true) === null
+                    ) {
+                        return ['state' => 'unavailable'];
+                    }
+                }
+            }
 
             $ircLines = 0;
 
@@ -348,7 +375,7 @@ final class CommunityService
         }
 
         if ($users === []) {
-            return [];
+            return ['state' => 'ready', 'users' => []];
         }
 
         $maxSiteActivity = 0;
@@ -411,11 +438,7 @@ final class CommunityService
             }
         );
 
-        return array_slice(
-            $users,
-            0,
-            $limit
-        );
+        return ['state' => 'ready', 'users' => array_slice($users, 0, $limit)];
     }
 
     /**

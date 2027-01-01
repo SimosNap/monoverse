@@ -1133,6 +1133,9 @@ class App
                         \Monoverse\Services\SimosNapService::class
                     ),
                     $container->get(
+                        \Monoverse\Services\CommunityService::class
+                    ),
+                    $container->get(
                         \Monoverse\Services\AuthorizationService::class
                     ),
                     $container->get(
@@ -1968,6 +1971,7 @@ class App
 
         $this->router->post('/ping', [$pingController, 'store']);
         $this->router->post('/ping/presence', [$pingController, 'presence']);
+        $this->router->post('/ping/activity', [$pingController, 'activity']);
         $this->router->post(
             '/ping/doge-tip',
             [$pingController, 'shareDogeTip']

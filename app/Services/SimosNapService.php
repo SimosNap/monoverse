@@ -279,6 +279,14 @@ class SimosNapService
         string $account,
         ?string $channel = null
     ): array {
+        return $this->findActivity($account, $channel) ?? [];
+    }
+
+    public function findActivity(
+        string $account,
+        ?string $channel = null,
+        bool $cacheOnly = false
+    ): ?array {
         $account = trim($account);
         $channel = trim((string) $channel);
 
@@ -286,79 +294,113 @@ class SimosNapService
             return [];
         }
 
-        $cacheDirectory = __DIR__ . '/../../storage/cache';
+        $cacheKey = strtolower('stats|' . $account . '|' . $channel);
+        $cacheFile = __DIR__ . '/../../storage/cache/simosnap-user-activity-'
+            . hash('sha256', $cacheKey) . '.json';
+        $cached = $this->readActivity($cacheFile);
 
-        $cacheKey = strtolower(
-            'stats|' . $account . '|' . $channel
-        );
+        if ($cached !== null || $cacheOnly) {
+            return $cached;
+        }
 
-        $cacheFile = $cacheDirectory
-            . '/simosnap-user-activity-'
-            . hash('sha256', $cacheKey)
-            . '.json';
+        $lock = @fopen($cacheFile . '.lock', 'c');
+        try {
+            if ($lock !== false) {
+                if (!flock($lock, LOCK_EX | LOCK_NB)) {
+                    $deadline = hrtime(true) + 5_000_000_000;
 
-        if (
-            is_file($cacheFile)
-            && (time() - (int) filemtime($cacheFile))
-                < self::USER_ACTIVITY_CACHE_TTL
-        ) {
-            $cachedJson = file_get_contents($cacheFile);
+                    do {
+                        usleep(100_000);
 
-            if ($cachedJson !== false && $cachedJson !== '') {
-                $cachedActivity = json_decode(
-                    $cachedJson,
-                    true
-                );
+                        if (flock($lock, LOCK_EX | LOCK_NB)) {
+                            clearstatcache(true, $cacheFile);
+                            return $this->readActivity($cacheFile);
+                        }
+                    } while (hrtime(true) < $deadline);
 
-                if (is_array($cachedActivity)) {
-                    return $cachedActivity;
+                    return null;
                 }
-            }
-        }
 
-        $endpoint =
-            '/users/stats/'
-            . rawurlencode($account)
-            . '/activity';
+                clearstatcache(true, $cacheFile);
+                $cached = $this->readActivity($cacheFile);
 
-        if ($channel !== '') {
-            $endpoint .= '/' . rawurlencode($channel);
-        }
-
-        $activity = $this->requestJson($endpoint, requireSuccess: true);
-
-        if ($activity !== null) {
-            foreach ($activity as $period) {
-                if (!is_array($period) || !is_string($period['type'] ?? null)) {
-                    return $activity;
+                if ($cached !== null) {
+                    return $cached;
                 }
             }
 
-            $temporaryFile = $cacheFile . '.tmp';
+            $endpoint = '/users/stats/' . rawurlencode($account) . '/activity';
 
-            $encodedActivity = json_encode(
-                $activity,
-                JSON_UNESCAPED_UNICODE
-                | JSON_UNESCAPED_SLASHES
-            );
+            if ($channel !== '') {
+                $endpoint .= '/' . rawurlencode($channel);
+            }
 
-            if ($encodedActivity !== false) {
+            $activity = $this->requestJson($endpoint, requireSuccess: true);
+
+            if (!$this->validActivity($activity)) {
+                return null;
+            }
+
+            $json = json_encode($activity, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            if ($lock !== false && $json !== false) {
+                $temporaryFile = $cacheFile . '.tmp';
+
                 if (
-                    file_put_contents(
-                        $temporaryFile,
-                        $encodedActivity,
-                        LOCK_EX
-                    ) !== false
+                    @file_put_contents($temporaryFile, $json, LOCK_EX) !== strlen($json)
+                    || !@rename($temporaryFile, $cacheFile)
                 ) {
-                    rename(
-                        $temporaryFile,
-                        $cacheFile
-                    );
+                    @unlink($temporaryFile);
+                } else {
+                    clearstatcache(true, $cacheFile);
                 }
+            }
+
+            return $activity;
+        } finally {
+            if ($lock !== false) {
+                fclose($lock);
+            }
+        }
+    }
+
+    private function readActivity(string $cacheFile): ?array
+    {
+        $mtime = @filemtime($cacheFile);
+        $now = time();
+
+        if ($mtime === false || $mtime > $now || $now - $mtime >= self::USER_ACTIVITY_CACHE_TTL) {
+            return null;
+        }
+
+        $json = @file_get_contents($cacheFile);
+
+        if ($json === false || $json === '') {
+            return null;
+        }
+
+        $activity = json_decode($json, true);
+
+        if ($activity === [] && !str_starts_with(ltrim($json), '[')) {
+            return null;
+        }
+
+        return $this->validActivity($activity) ? $activity : null;
+    }
+
+    private function validActivity(mixed $activity): bool
+    {
+        if (!is_array($activity)) {
+            return false;
+        }
+
+        foreach ($activity as $period) {
+            if (!is_array($period) || !is_string($period['type'] ?? null)) {
+                return false;
             }
         }
 
-        return $activity ?? [];
+        return true;
     }
 
     public function getMisc(string $nickname): array

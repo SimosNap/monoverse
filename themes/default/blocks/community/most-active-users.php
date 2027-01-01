@@ -50,7 +50,23 @@ $widthClass = 'mv-block-width-' . $blockWidth;
 
 	</header>
 
-	<?php if ($users !== []): ?>
+	<?php if (isset($activityBatch, $activityIndex)): ?>
+
+		<p
+			class="mv-most-active-users-empty"
+			role="status"
+			data-activity-batch="<?= htmlspecialchars($activityBatch, ENT_QUOTES, 'UTF-8') ?>"
+			data-activity-index="<?= (int) $activityIndex ?>"
+			data-activity-error="<?= htmlspecialchars($t('blocks.community.most_active_users.unavailable'), ENT_QUOTES, 'UTF-8') ?>"
+			hidden
+		><?= htmlspecialchars($t('blocks.community.most_active_users.loading'), ENT_QUOTES, 'UTF-8') ?></p>
+		<noscript>
+			<p class="mv-most-active-users-empty">
+				<?= htmlspecialchars($t('blocks.community.most_active_users.unavailable'), ENT_QUOTES, 'UTF-8') ?>
+			</p>
+		</noscript>
+
+	<?php elseif ($users !== []): ?>
 
 		<ul class="mv-most-active-users-list">
 

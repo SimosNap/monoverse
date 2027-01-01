@@ -14,6 +14,8 @@ return [
 			'empty' => 'Nessun nickname presente in chat in questo momento.',
 		],
 		'most_active_users' => [
+			'loading' => 'Caricamento della classifica…',
+			'unavailable' => 'Classifica temporaneamente non disponibile.',
 			'default_title' => 'Utenti più attivi',
 			'irc' => 'Messaggi in chat negli ultimi 30 giorni',
 			'pings' => 'Ping pubblicati negli ultimi 30 giorni',

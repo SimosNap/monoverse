@@ -14,6 +14,8 @@ return [
 			'empty' => 'No nicknames are in chat right now.',
 		],
 		'most_active_users' => [
+			'loading' => 'Loading rankings…',
+			'unavailable' => 'Rankings temporarily unavailable.',
 			'default_title' => 'Most active users',
 			'irc' => 'Chat messages in the last 30 days',
 			'pings' => 'Pings published in the last 30 days',

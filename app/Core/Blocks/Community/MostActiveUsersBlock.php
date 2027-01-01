@@ -128,7 +128,7 @@ final class MostActiveUsersBlock implements BlockInterface
 			)
 		);
 
-		return [
+		$data = [
 			'title' => (string) (
 				$context['block']['title']
 					?? ''
@@ -144,10 +144,15 @@ final class MostActiveUsersBlock implements BlockInterface
 				'show_stats',
 				true
 			),
-			'users' => $this->community->mostActiveUsers(
-				$limit
-			),
 		];
+
+		if (is_callable($context['pingActivity'] ?? null)) {
+			return $data + $context['pingActivity']($data + [
+				'block' => ['width' => (int) ($context['block']['width'] ?? 12)],
+			]);
+		}
+
+		return $data + ['users' => $this->community->mostActiveUsers($limit)];
 	}
 
 	private function booleanSetting(

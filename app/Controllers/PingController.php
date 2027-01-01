@@ -1050,6 +1050,26 @@ class PingController extends BaseController
 		}
 	}
 
+	private static function dogeTipDisplayAmount(mixed $value): ?string
+	{
+		if (!is_string($value)) {
+			return null;
+		}
+
+		$amount = trim($value);
+
+		if (
+			!preg_match('/^\d+(?:\.\d{1,8})?$/', $amount)
+			|| trim($amount, '0.') === ''
+		) {
+			return null;
+		}
+
+		return str_contains($amount, '.')
+			? rtrim(rtrim($amount, '0'), '.')
+			: $amount;
+	}
+
 	public function commentDogeTip(string $uuid): void
 	{
 		$post = $this->posts->findByUuid($uuid);
@@ -1093,22 +1113,13 @@ class PingController extends BaseController
 			(string) ($_POST['username'] ?? '')
 		);
 
-		$amount = trim(
-			(string) ($_POST['amount'] ?? '')
-		);
+		$displayAmount = self::dogeTipDisplayAmount($_POST['amount'] ?? null);
 
 		$message = trim(
 			(string) ($_POST['message'] ?? '')
 		);
 
-		if (
-			$username === ''
-			|| !preg_match(
-				'/^\d+(?:\.\d{1,8})?$/',
-				$amount
-			)
-			|| (float) $amount <= 0
-		) {
+		if ($username === '' || $displayAmount === null) {
 			$this->response->json(
 				[
 					'ok' => false,
@@ -1133,14 +1144,6 @@ class PingController extends BaseController
 			);
 			return;
 		}
-
-		$displayAmount = rtrim(
-			rtrim(
-				$amount,
-				'0'
-			),
-			'.'
-		);
 
 		$created = $this->comments->create([
 			'post_id' => $post['id'],
@@ -1611,18 +1614,9 @@ class PingController extends BaseController
 			(string) ($_POST['username'] ?? '')
 		);
 
-		$amount = trim(
-			(string) ($_POST['amount'] ?? '')
-		);
+		$displayAmount = self::dogeTipDisplayAmount($_POST['amount'] ?? null);
 
-		if (
-			$username === ''
-			|| !preg_match(
-				'/^\d+(?:\.\d{1,8})?$/',
-				$amount
-			)
-			|| (float) $amount <= 0
-		) {
+		if ($username === '' || $displayAmount === null) {
 			$this->response->json(
 				[
 					'ok' => false,
@@ -1647,14 +1641,6 @@ class PingController extends BaseController
 			);
 			return;
 		}
-
-		$displayAmount = rtrim(
-			rtrim(
-				$amount,
-				'0'
-			),
-			'.'
-		);
 
 		$content = sprintf(
 			$this->translator->translate(

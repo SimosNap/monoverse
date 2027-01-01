@@ -74,7 +74,7 @@ class App
                 \Monoverse\Services\ThemeService::class
             );
 
-            if ($this->request->isGet() && $this->request->path() === '/ping') {
+            if ($this->request->isGet() && in_array($this->request->path(), ['/', '/ping'], true)) {
                 $settingsService->all();
             }
 
@@ -541,10 +541,15 @@ class App
         );
 
         $this->container->set(\Monoverse\Controllers\HomeController::class, function (Container $container) {
+            $sections = [];
+            foreach (\Monoverse\Controllers\HomeController::SECTIONS as $name => $controller) {
+                $sections[$name] = $container->get($controller);
+            }
+
             return new \Monoverse\Controllers\HomeController(
-                $container->get(View::class),
-                $container->get(Response::class),
-                $container->get(\Monoverse\Services\SettingsService::class)
+                $container->get(\Monoverse\Services\SettingsService::class),
+                $container->get(\Monoverse\Controllers\PageController::class),
+                $sections
             );
         });
 
@@ -1028,7 +1033,8 @@ class App
                 $container->get(\Monoverse\Services\AdminAuthService::class),
                 $container->get(\Monoverse\Services\SettingsService::class),
                 $container->get(\Monoverse\Services\NavigationService::class),
-                $container->get(\Monoverse\Services\ThemeService::class)
+                $container->get(\Monoverse\Services\ThemeService::class),
+                $container->get(\Monoverse\Services\PageService::class)
             );
         });
 
@@ -1711,7 +1717,6 @@ class App
 
     private function registerWebRoutes(): void
     {
-        $homeController = $this->container->get(\Monoverse\Controllers\HomeController::class);
         $dashboardController = $this->container->get(\Monoverse\Controllers\DashboardController::class);
         $adminAuthController = $this->container->get(\Monoverse\Controllers\AdminAuthController::class);
         $administratorsController = $this->container->get(
@@ -1809,7 +1814,9 @@ class App
             [$sitemapController, 'index']
         );
 
-        $this->router->get('/', [$landingChatController, 'index']);
+        $this->router->get('/', function (): void {
+            $this->container->get(\Monoverse\Controllers\HomeController::class)->index();
+        });
         $this->router->get('/chat', [$landingChatController, 'index']);
         $this->router->get(
             '/register',

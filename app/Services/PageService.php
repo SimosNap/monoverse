@@ -78,6 +78,28 @@ class PageService
         return $page ?: null;
     }
 
+    public function publishedOptions(): array
+    {
+        return $this->database->fetchAll(
+            'SELECT id, title, slug
+             FROM mv_pages
+             WHERE status = :status
+             ORDER BY title ASC, id ASC',
+            ['status' => 'published']
+        );
+    }
+
+    public function findPublishedById(int $id): ?array
+    {
+        $page = $this->findById($id);
+
+        if ($page === null || ($page['status'] ?? '') !== 'published') {
+            return null;
+        }
+
+        return $this->localizePage($page);
+    }
+
     public function findPublishedBySlug(
         string $slug
     ): ?array {

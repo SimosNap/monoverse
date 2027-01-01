@@ -167,6 +167,61 @@ $success = trim(
 
             </div>
 
+            <?php
+            $home = (string) ($settings['site_homepage'] ?? 'chat');
+            $homeSections = $homeSections ?? ['chat'];
+            $homePages = $homePages ?? [];
+            $askEnabled = ($settings['askverse_enabled'] ?? '1') === '1';
+            $pageLabels = [];
+            foreach ($homePages as $item) {
+                $pageLabels['page:' . $item['id']] = $item['title'] . ' (/' . $item['slug'] . ')';
+            }
+
+            $homeMissing = (!in_array($home, $homeSections, true) && !isset($pageLabels[$home]))
+                || ($home === 'askverse' && !$askEnabled);
+            if ($homeMissing) {
+                $home = 'chat';
+            }
+            ?>
+
+            <div class="mv-admin-field">
+                <label for="site_homepage">
+                    <?= htmlspecialchars($t('admin.settings.homepage.title'), ENT_QUOTES, 'UTF-8') ?>
+                </label>
+
+                <select id="site_homepage" name="site_homepage" aria-describedby="homepage-help">
+                    <optgroup label="<?= htmlspecialchars($t('admin.settings.homepage.sections'), ENT_QUOTES, 'UTF-8') ?>">
+                        <?php foreach ($homeSections as $section): ?>
+                            <option value="<?= htmlspecialchars($section, ENT_QUOTES, 'UTF-8') ?>"
+                                <?= $home === $section ? 'selected' : '' ?>
+                                <?= $section === 'askverse' && !$askEnabled ? 'disabled' : '' ?>>
+                                <?= htmlspecialchars($t('admin.settings.homepage.' . $section), ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </optgroup>
+                    <?php if ($pageLabels !== []): ?>
+                        <optgroup label="<?= htmlspecialchars($t('admin.settings.homepage.pages'), ENT_QUOTES, 'UTF-8') ?>">
+                            <?php foreach ($pageLabels as $key => $label): ?>
+                                <option value="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
+                                    <?= $home === $key ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </optgroup>
+                    <?php endif; ?>
+                </select>
+                <span id="homepage-help" class="mv-admin-field-help">
+                    <?= htmlspecialchars($t('admin.settings.homepage.help'), ENT_QUOTES, 'UTF-8') ?>
+                </span>
+                <?php if (!empty($errors['site_homepage']) || $homeMissing): ?>
+                    <span class="mv-alert mv-alert-error" role="alert">
+                        <?= htmlspecialchars($t(!empty($errors['site_homepage'])
+                            ? 'admin.settings.homepage.invalid'
+                            : 'admin.settings.homepage.missing'), ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+
             <div class="mv-admin-settings-section">
 
                 <div class="mv-admin-settings-section-heading">
@@ -908,6 +963,7 @@ $success = trim(
 
                         <input
                             type="checkbox"
+                            id="askverse_enabled"
                             name="askverse_enabled"
                             value="1"
                             <?= (($settings['askverse_enabled'] ?? '1') === '1')
@@ -1673,3 +1729,19 @@ $success = trim(
     </section>
 
 </section>
+
+<script>
+(() => {
+    const home = document.getElementById('site_homepage');
+    const enabled = document.getElementById('askverse_enabled');
+    const ask = home.querySelector('option[value="askverse"]');
+    if (!ask || !enabled) return;
+
+    const sync = () => {
+        if (!enabled.checked && home.value === 'askverse') home.value = 'chat';
+        ask.disabled = !enabled.checked;
+    };
+    enabled.addEventListener('change', sync);
+    sync();
+})();
+</script>

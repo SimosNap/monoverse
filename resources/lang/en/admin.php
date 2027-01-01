@@ -125,6 +125,23 @@ return [
 			'description' => 'Configure the main site settings.',
 		],
 
+		'homepage' => [
+			'title' => 'Home page',
+			'sections' => 'Site sections',
+			'pages' => 'Published pages',
+			'chat' => 'Chat sign-in (default)',
+			'members' => 'Members',
+			'ping' => 'Ping',
+			'chanzine' => 'Chanzine',
+			'events' => 'Events',
+			'faq' => 'FAQ',
+			'askverse' => 'AskVerse',
+			'register' => 'Registration',
+			'help' => 'Choose what visitors see when they open your site. Chat is always available at /chat and through “Join chat” in the menu.',
+			'invalid' => 'This page is unavailable. Choose an active section or a published page and save again.',
+			'missing' => 'Your home page is no longer available. Visitors will see the chat sign-in form instead.',
+		],
+
 		'modules' => [
 			'title' => 'Modules',
 			'description' => 'Enable or disable community modules.',

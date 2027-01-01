@@ -125,6 +125,23 @@ return [
 			'description' => 'Configura le impostazioni principali del sito.',
 		],
 
+		'homepage' => [
+			'title' => 'Pagina iniziale',
+			'sections' => 'Sezioni del sito',
+			'pages' => 'Pagine pubblicate',
+			'chat' => 'Ingresso in chat (predefinito)',
+			'members' => 'Membri',
+			'ping' => 'Ping',
+			'chanzine' => 'Chanzine',
+			'events' => 'Eventi',
+			'faq' => 'FAQ',
+			'askverse' => 'AskVerse',
+			'register' => 'Registrazione',
+			'help' => 'Scegli cosa mostrare a chi apre il sito. La chat resta disponibile su /chat e dal menu «Entra in chat».',
+			'invalid' => 'La pagina scelta non è disponibile. Scegli una sezione attiva o una pagina pubblicata e salva di nuovo.',
+			'missing' => 'La pagina iniziale non è più disponibile. Al suo posto viene mostrato il modulo di ingresso in chat.',
+		],
+
 		'modules' => [
 			'title' => 'Moduli',
 			'description' => 'Abilita o disabilita i moduli della community.',

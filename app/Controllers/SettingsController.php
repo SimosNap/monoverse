@@ -21,7 +21,8 @@ class SettingsController
         private AdminAuthService $auth,
         private SettingsService $settings,
         private \Monoverse\Services\NavigationService $navigation,
-        private \Monoverse\Services\ThemeService $themes
+        private \Monoverse\Services\ThemeService $themes,
+        private \Monoverse\Services\PageService $pages
     ) {
     }
 
@@ -41,6 +42,8 @@ class SettingsController
             'admin' => $this->auth->user(),
             'settings' => $this->settings->all(),
             'themes' => $this->themes->all(),
+            'homeSections' => array_keys(HomeController::SECTIONS),
+            'homePages' => $this->pages->publishedOptions(),
             'errors' => $this->session->getFlash('errors', []),
             'success' => $this->session->getFlash('success'),
             'navigation' => $this->navigation->items(),
@@ -61,6 +64,28 @@ class SettingsController
         if (!$this->auth->can('site')) {
             $this->response->redirect('/admin');
             return;
+        }
+
+        $home = $this->request->post('site_homepage');
+        $askVerseEnabled = (bool) $this->request->post('askverse_enabled');
+
+        if ($home !== null) {
+            if ($home === 'askverse' && !$askVerseEnabled
+                && $this->settings->get('site_homepage') === 'askverse'
+            ) {
+                $home = 'chat';
+            }
+
+            $id = is_string($home) ? HomeController::pageId($home) : null;
+            $valid = $id !== null
+                ? $this->pages->findPublishedById($id) !== null
+                : is_string($home) && isset(HomeController::SECTIONS[$home]);
+
+            if (!$valid || ($home === 'askverse' && !$askVerseEnabled)) {
+                $this->session->flash('errors', ['site_homepage' => true]);
+                $this->response->redirect('/admin/settings');
+                return;
+            }
         }
 
         $this->settings->set(
@@ -152,9 +177,7 @@ class SettingsController
 
         $this->settings->set(
             'askverse_enabled',
-            $this->request->post('askverse_enabled')
-                ? '1'
-                : '0'
+            $askVerseEnabled ? '1' : '0'
         );
 
         $this->settings->set(
@@ -610,6 +633,10 @@ class SettingsController
             }
 
             $this->settings->set('site_og_image', $filename);
+        }
+
+        if ($home !== null) {
+            $this->settings->set('site_homepage', $home);
         }
 
         $this->session->flash('success', 'Impostazioni salvate.');

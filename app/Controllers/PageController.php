@@ -51,6 +51,22 @@ final class PageController extends BaseController
             return;
         }
 
+        $this->renderPage($page, $slug);
+    }
+
+    public function showHome(int $id): bool
+    {
+        $page = $this->pages->findPublishedById($id);
+        if ($page === null || trim((string) ($page['slug'] ?? '')) === '') {
+            return false;
+        }
+
+        $this->renderPage($page, (string) $page['slug']);
+        return true;
+    }
+
+    private function renderPage(array $page, string $slug): void
+    {
         $pageKey = $this->pages->blockPageKey($slug);
 
         $contentWidgets = $this->blockManager->renderArea(

@@ -3,32 +3,54 @@ declare(strict_types=1);
 
 namespace Monoverse\Controllers;
 
-use Monoverse\Core\Response;
-use Monoverse\Core\View;
 use Monoverse\Services\SettingsService;
 
-class HomeController
+final class HomeController
 {
+    public const SECTIONS = [
+        'chat' => LandingChatController::class,
+        'members' => MembersController::class,
+        'ping' => PingController::class,
+        'chanzine' => ChanzineController::class,
+        'events' => EventsController::class,
+        'faq' => FaqController::class,
+        'askverse' => AskVerseController::class,
+        'register' => RegisterController::class,
+    ];
+
     public function __construct(
-        private View $view,
-        private Response $response,
-        private SettingsService $settings
+        private SettingsService $settings,
+        private PageController $pages,
+        private array $sections
     ) {
+    }
+
+    public static function pageId(string $value): ?int
+    {
+        if (!str_starts_with($value, 'page:')) {
+            return null;
+        }
+
+        $id = (int) substr($value, 5);
+
+        return $id > 0 && $value === 'page:' . $id ? $id : null;
     }
 
     public function index(): void
     {
         $settings = $this->settings->all();
+        $home = (string) ($settings['site_homepage'] ?? 'chat');
+        $pageId = self::pageId($home);
 
-        $html = $this->view->render('home', [
-            'title' => $settings['site_name'] ?? 'Monoverse',
-            'content' => 'Benvenuto in Monoverse.',
-            'settings' => $settings,
-        ]);
+        if ($pageId !== null && $this->pages->showHome($pageId)) {
+            return;
+        }
 
-        $this->response
-            ->status(200)
-            ->header('Content-Type', 'text/html; charset=utf-8')
-            ->send($html);
+        if ($home === 'askverse' && ($settings['askverse_enabled'] ?? '1') !== '1') {
+            $home = 'chat';
+        }
+
+        $controller = $this->sections[$home] ?? $this->sections['chat'];
+        $controller->index();
     }
 }

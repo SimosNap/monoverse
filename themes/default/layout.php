@@ -75,6 +75,10 @@ $currentPath = parse_url(
 $currentPath = is_string($currentPath) ? $currentPath : '/';
 
 $isHome = $currentPath === '/';
+$homeChoice = (string) ($settings['site_homepage'] ?? 'chat');
+$chatEntryUrl = $homeChoice === 'chat' || ($isHome && ($view ?? '') === 'landing-chat')
+    ? '/#entra'
+    : '/chat#entra';
 $isAccount = str_starts_with($currentPath, '/account');
 $configuredSiteUrl = rtrim(
     trim((string) ($settings['site_url'] ?? '')),
@@ -132,8 +136,13 @@ $metaDescription = trim(
     (string) ($metaDescription ?? $defaultMetaDescription)
 );
 
+$homeAlias = $homeChoice !== 'chat' && (
+    ($currentPath === '/' . $homeChoice && !str_starts_with($homeChoice, 'page:'))
+    || (($view ?? '') === 'page' && isset($page['id']) && $homeChoice === 'page:' . $page['id'])
+);
+
 $canonicalPath = trim(
-    (string) ($canonicalPath ?? $currentPath)
+    (string) ($canonicalPath ?? ($homeAlias ? '/' : $currentPath))
 );
 
 $canonicalUrl = $canonicalPath !== ''
@@ -950,7 +959,7 @@ $ogPublishedTime = trim(
 
                 <?php endif; ?>
 
-                <a href="/#entra">
+                <a href="<?= $chatEntryUrl ?>">
                     <?php if ($withNavIcons): ?><i class="fa-solid fa-hashtag mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                     <?= htmlspecialchars(
                         $t('navigation.join_chat'),

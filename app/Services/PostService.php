@@ -683,9 +683,9 @@ class PostService
 
 		$params = [
 			$followerSub,
-			'published',
-			'published',
 			$followerSub,
+			'published',
+			'published',
 			$followerSub,
 			$followerSub,
 		];

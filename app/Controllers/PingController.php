@@ -145,11 +145,11 @@ class PingController extends BaseController
 	private function pingWidgets(string $page): array
 	{
 		$context = ['pingActivity' => $this->activityWidget(...)];
-		$areas = [
-			'beforeContent' => $this->blocks->renderArea($page, 'before-content', $context),
-			'sidebar' => $this->blocks->renderArea($page, 'sidebar', $context),
-			'afterContent' => $this->blocks->renderArea($page, 'after-content', $context),
-		];
+		$areas = $this->blocks->renderAreas($page, [
+			'beforeContent' => 'before-content',
+			'sidebar' => 'sidebar',
+			'afterContent' => 'after-content',
+		], $context);
 
 		if ($this->activityBatch !== null) {
 			$this->view->share('blockJsFiles', ['ping-activity']);

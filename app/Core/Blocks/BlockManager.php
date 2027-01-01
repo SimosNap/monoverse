@@ -30,12 +30,41 @@ final class BlockManager
         string $area,
         array $context = []
     ): string {
-        $html = '';
-
-        $blocks = $this->repository->findEnabledByArea(
+        return $this->renderBlocks(
             $page,
-            $area
+            $area,
+            $this->repository->findEnabledByArea($page, $area),
+            $context
         );
+    }
+
+    public function renderAreas(
+        string $page,
+        array $areas,
+        array $context = []
+    ): array {
+        $blocks = $this->repository->findEnabledByAreas($page, $areas);
+        $html = [];
+
+        foreach ($areas as $key => $area) {
+            $html[$key] = $this->renderBlocks(
+                $page,
+                $area,
+                $blocks[$area],
+                $context
+            );
+        }
+
+        return $html;
+    }
+
+    private function renderBlocks(
+        string $page,
+        string $area,
+        array $blocks,
+        array $context
+    ): string {
+        $html = '';
 
         foreach ($blocks as $block) {
             $type = trim(

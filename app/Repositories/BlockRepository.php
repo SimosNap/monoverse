@@ -66,6 +66,45 @@ final class BlockRepository
         );
     }
 
+    public function findEnabledByAreas(
+        string $page,
+        array $areas
+    ): array {
+        $areas = array_values(array_unique($areas));
+
+        if ($areas === []) {
+            return [];
+        }
+
+        $cases = [];
+        foreach (array_keys($areas) as $index) {
+            $cases[] = 'WHEN ? THEN ' . $index;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($areas), '?'));
+        $rows = $this->database->fetchAll(
+            '
+                SELECT *, CASE area ' . implode(' ', $cases) . ' END AS area_index
+                FROM mv_blocks
+                WHERE page = ?
+                  AND area IN (' . $placeholders . ')
+                  AND enabled = 1
+                ORDER BY position ASC, id ASC
+            ',
+            [...$areas, $page, ...$areas]
+        );
+
+        $byArea = array_fill_keys($areas, []);
+
+        foreach ($rows as $block) {
+            $area = $areas[(int) $block['area_index']];
+            unset($block['area_index']);
+            $byArea[$area][] = $block;
+        }
+
+        return $byArea;
+    }
+
     public function nextPosition(
         string $page,
         string $area

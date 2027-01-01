@@ -8,6 +8,13 @@ return [
 		'many_users' => 'users in chat',
 	],
 
+	'dialog' => [
+		'close' => 'Close the chat sign-in form',
+		'loading' => 'Loading the chat sign-in form…',
+		'error' => 'The chat sign-in form could not be loaded.',
+		'open_page' => 'Open the chat page',
+	],
+
 	'entry' => [
 		'title' => 'Ready to join?',
 		'subtitle' => 'Choose how you want to show up and join everyone else in the chat.',

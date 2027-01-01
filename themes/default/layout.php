@@ -423,6 +423,10 @@ $ogPublishedTime = trim(
         ? $blockCssFiles
         : [];
 
+    if (!empty($chatEntryWidget)) {
+        $pageCssFiles[] = 'landing-chat';
+    }
+
     $allCssFiles = array_values(
         array_unique(
             array_merge(
@@ -472,6 +476,9 @@ $ogPublishedTime = trim(
                 ? 'terminal'
                 : 'default';
         }
+        $cssVersion = $css === 'landing-chat'
+            ? '?v=' . filemtime(__DIR__ . '/../' . $cssTheme . '/assets/css/landing-chat.css')
+            : '';
         ?>
 
         <link
@@ -484,7 +491,7 @@ $ogPublishedTime = trim(
                 $css,
                 ENT_QUOTES,
                 'UTF-8'
-            ) ?>.css">
+            ) ?>.css<?= $cssVersion ?>">
 
     <?php endforeach; ?>
 
@@ -497,6 +504,11 @@ $ogPublishedTime = trim(
         <?php endif; ?>
         <link rel="stylesheet"
             href="/themes/<?= rawurlencode($theme) ?>/assets/css/design.css?v=<?= filemtime($themeDesign) ?>">
+    <?php endif; ?>
+
+    <?php if (!empty($chatEntryWidget)): ?>
+        <link rel="stylesheet"
+            href="/themes/default/assets/css/chat-entry.css?v=<?= filemtime(__DIR__ . '/assets/css/chat-entry.css') ?>">
     <?php endif; ?>
 
     <link
@@ -1471,6 +1483,26 @@ $ogPublishedTime = trim(
     <?= $body ?>
 </main>
 
+<?php if (!empty($chatEntryWidget)): ?>
+    <dialog id="mv-chat-dialog"
+        aria-label="<?= htmlspecialchars($t('navigation.join_chat'), ENT_QUOTES, 'UTF-8') ?>">
+        <button type="button" data-chat-close
+            aria-label="<?= htmlspecialchars($t('landing_chat.dialog.close'), ENT_QUOTES, 'UTF-8') ?>">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <p role="status" data-chat-loading>
+            <?= htmlspecialchars($t('landing_chat.dialog.loading'), ENT_QUOTES, 'UTF-8') ?>
+        </p>
+        <p data-chat-error role="alert" hidden>
+            <?= htmlspecialchars($t('landing_chat.dialog.error'), ENT_QUOTES, 'UTF-8') ?>
+            <a href="/chat#entra">
+                <?= htmlspecialchars($t('landing_chat.dialog.open_page'), ENT_QUOTES, 'UTF-8') ?>
+            </a>
+        </p>
+        <div class="mv-town" data-chat-body></div>
+    </dialog>
+<?php endif; ?>
+
 <?php
 if ($cryptoTipsEnabled && $isLogged) {
     echo $component('doge-tip-modal', [
@@ -1571,6 +1603,11 @@ $pageJsFiles = is_array($jsFiles ?? null)
 $blockJsFiles = is_array($blockJsFiles ?? null)
     ? $blockJsFiles
     : [];
+
+if (($view ?? '') === 'landing-chat' || !empty($chatEntryWidget)) {
+    $pageJsFiles[] = 'account';
+    $pageJsFiles[] = 'landing-chat';
+}
 
 $allJsFiles = array_values(
     array_unique(
@@ -1753,6 +1790,10 @@ if ($cryptoTipsEnabled) {
         ? $theme
         : 'default';
 
+    $jsVersion = $js === 'landing-chat'
+        ? '?v=' . filemtime(__DIR__ . '/../' . $jsTheme . '/assets/js/landing-chat.js')
+        : '';
+
     ?>
 
     <script
@@ -1764,7 +1805,7 @@ if ($cryptoTipsEnabled) {
             $js,
             ENT_QUOTES,
             'UTF-8'
-        ) ?>.js">
+        ) ?>.js<?= $jsVersion ?>">
     </script>
 
 <?php endforeach; ?>

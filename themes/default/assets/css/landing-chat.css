@@ -1428,7 +1428,7 @@
    Widget areas
    ========================================================== */
 
-.mv-block-area {
+:where(.mv-town) .mv-block-area {
 	display: grid;
 	grid-template-columns: repeat(12, minmax(0, 1fr));
 	gap: 18px;
@@ -1444,19 +1444,19 @@
 	}
 }
 
-.mv-block-area + .mv-block-area {
+:where(.mv-town) .mv-block-area + .mv-block-area {
 	margin-top: 24px;
 }
 
-.mv-block-area-before-entry {
+:where(.mv-town) .mv-block-area-before-entry {
 	margin-bottom: 28px;
 }
 
-.mv-block-area-after-entry {
+:where(.mv-town) .mv-block-area-after-entry {
 	margin-top: 28px;
 }
 
-.mv-block-area-before-footer {
+:where(.mv-town) .mv-block-area-before-footer {
 	margin-top: 28px;
 	margin-bottom: 28px;
 }
@@ -1950,13 +1950,13 @@
 	margin-left: 0;
 }
 
-.mv-block-area-entry-left-before,
-.mv-block-area-entry-right-before {
+:where(.mv-town) .mv-block-area-entry-left-before,
+:where(.mv-town) .mv-block-area-entry-right-before {
 	margin-bottom: 30px;
 }
 
-.mv-block-area-entry-left-after,
-.mv-block-area-entry-right-after {
+:where(.mv-town) .mv-block-area-entry-left-after,
+:where(.mv-town) .mv-block-area-entry-right-after {
 	margin-top: 30px;
 }
 

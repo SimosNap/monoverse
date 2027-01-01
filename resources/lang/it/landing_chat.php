@@ -8,6 +8,13 @@ return [
 		'many_users' => 'utenti in chat',
 	],
 
+	'dialog' => [
+		'close' => 'Chiudi il modulo di ingresso in chat',
+		'loading' => 'Caricamento del modulo di ingresso…',
+		'error' => 'Non è stato possibile caricare il modulo.',
+		'open_page' => 'Apri la pagina della chat',
+	],
+
 	'entry' => [
 		'title' => 'Pronto a entrare?',
 		'subtitle' => 'Scegli come presentarti e raggiungi subito gli altri in chat.',

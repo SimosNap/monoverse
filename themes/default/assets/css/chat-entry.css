@@ -1,0 +1,91 @@
+.mv-chat-entry-widget {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mv-chat-entry-widget .mv-chat-entry-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 2.5rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--mv-border);
+    border-radius: var(--mv-radius);
+    background: var(--mv-tint);
+    color: var(--mv-link);
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+}
+
+.mv-chat-entry-widget .mv-chat-entry-button:hover {
+    color: var(--mv-link);
+    border-color: currentColor;
+}
+
+html.mv-chat-open { overflow: hidden; }
+
+#mv-chat-dialog:not([open]) { display: none; }
+#mv-chat-dialog::backdrop { background: rgb(9 15 24 / 58%); }
+
+#mv-chat-dialog {
+    box-sizing: border-box;
+    width: 28rem;
+    max-width: calc(100vw - 1.5rem);
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--mv-border);
+    border-radius: var(--mv-radius);
+    background: var(--mv-surface);
+    color: var(--mv-text);
+    box-shadow: 0 16px 54px rgb(0 0 0 / 24%);
+    font: inherit;
+    overflow-wrap: anywhere;
+}
+
+#mv-chat-dialog [data-chat-close] {
+    position: absolute;
+    top: .55rem;
+    right: .55rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mv-radius);
+    background: transparent;
+    color: var(--mv-muted);
+    font: 500 1.45rem/1 var(--mv-sans);
+}
+
+#mv-chat-dialog [data-chat-close]:hover {
+    color: var(--mv-link);
+    background: var(--mv-tint);
+}
+
+#mv-chat-dialog :is([data-chat-loading], [data-chat-error]) {
+    margin: 0;
+    padding: 1rem 3.5rem 1rem 1rem;
+}
+
+#mv-chat-dialog [data-chat-body] { margin: 0; padding: 0; }
+#mv-chat-dialog .mv-town-form-card { overflow: visible; border: 0; box-shadow: none; }
+#mv-chat-dialog .mv-town-form-header { padding-right: 3.5rem; }
+#mv-chat-dialog .mv-town-registered-only-copy h3 { padding-right: 2.5rem; }
+#mv-chat-dialog .mv-town-identity-menu { max-height: min(14rem, 42vh); overflow: auto; }
+#mv-chat-dialog .mv-town-field { min-width: 0; }
+#mv-chat-dialog .mv-town-fields-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+#mv-chat-dialog .mv-town-form-footer { flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+    #mv-chat-dialog :is(input, select) { font-size: 1rem; }
+}

@@ -1,46 +1,31 @@
-document.addEventListener('DOMContentLoaded', function () {
-	'use strict';
+(function () {
+'use strict';
 
-	const form = document.getElementById('landing-chat-form');
-
+function bindChatForm(form) {
 	if (!form) {
 		return;
 	}
 
-	const registeredOnly =
-	form.dataset.registeredOnly === 'true';
+	const registeredOnly = form.dataset.registeredOnly === 'true';
+	const isLogged = form.dataset.isLogged === 'true';
 
-	const isLogged =
-	form.dataset.isLogged === 'true';
+	const nickname = form.querySelector('#nickinput');
+	const age = form.querySelector('#age');
+	const city = form.querySelector('#location');
+	const sex = form.querySelector('#sex-select');
 
-	const nickname = document.getElementById('nickinput');
-	const age = document.getElementById('age');
-	const city = document.getElementById('location');
-	const sex = document.getElementById('sex-select');
+	const nickNotice = form.querySelector('#nsnotify');
+	const nickOk = form.querySelector('#nsok');
+	const registeredOnlyNotice = form.querySelector('#nsregisteredonly');
+	const nickLoading = form.querySelector('#nsloading');
+	const loadingText = nickLoading?.querySelector('[data-chat-loading-text]');
+	const passwordInput = form.querySelector('#nspwd');
+	const ssoToken = form.querySelector('#ssoToken');
+	const ssoReconnectToken = form.querySelector('#ssoReconnectToken');
 
-	const nickNotice = document.getElementById('nsnotify');
-	const nickOk = document.getElementById('nsok');
-	const registeredOnlyNotice =
-	document.getElementById(
-		'nsregisteredonly'
-	);
-	const nickLoading = document.getElementById('nsloading');
-	const loadingText = nickLoading
-		? nickLoading.querySelector('[data-chat-loading-text]')
-		: null;
-	const passwordInput = document.getElementById('nspwd');
-	const ssoToken = document.getElementById('ssoToken');
-	const ssoReconnectToken = document.getElementById('ssoReconnectToken');
-
-	const entryStep =
-		document.getElementById(
-			'landing-chat-step-entry'
-		);
-
-	const authStep =
-		document.getElementById(
-			'landing-chat-step-auth'
-		);
+	const entryStep = form.querySelector('#landing-chat-step-entry');
+	const authStep = form.querySelector('#landing-chat-step-auth');
+	let submission = 0;
 
 	const authNickname =
 		authStep?.querySelector(
@@ -285,7 +270,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		form.dataset.profileSource === 'local'
 		&& window.MonoverseChatPreferences
 	) {
-		const preferences = window.MonoverseChatPreferences.load();
+		let preferences;
+		try {
+			preferences = window.MonoverseChatPreferences.load();
+		} catch {
+			preferences = null;
+		}
 
 		if (preferences) {
 			if (nickname && preferences.nickname) {
@@ -422,7 +412,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	}
 
-	async function acquireSsoTokens() {
+	async function acquireSsoTokens(isCurrent) {
 
 		if (!isLogged || !ssoToken || !ssoReconnectToken) {
 			return false;
@@ -448,7 +438,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			const data = await response.json();
 
 			if (
-				!data
+				!isCurrent()
+				|| !data
 				|| data.success !== true
 				|| typeof data.token !== 'string'
 				|| typeof data.reconnect_token !== 'string'
@@ -494,6 +485,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		event.preventDefault();
 
+		const attempt = ++submission;
+		const isCurrent = () => attempt === submission && form.isConnected
+			&& !form.closest('dialog:not([open])');
+
 		nicknameVerifiedForSubmit = false;
 
 		resetNicknameStatus();
@@ -509,7 +504,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (isLogged) {
 
 			const ssoAcquired =
-				await acquireSsoTokens();
+				await acquireSsoTokens(isCurrent);
+
+			if (!isCurrent()) return;
 
 			if (ssoAcquired) {
 
@@ -543,6 +540,8 @@ document.addEventListener('DOMContentLoaded', function () {
 				}
 			);
 
+			if (!isCurrent()) return;
+
 			if (!response.ok) {
 
 				// Fail-open sui canali normali.
@@ -551,6 +550,8 @@ document.addEventListener('DOMContentLoaded', function () {
 			}
 
 			const data = await response.json();
+
+			if (!isCurrent()) return;
 
 			if (nickLoading) {
 				nickLoading.hidden = true;
@@ -595,6 +596,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		} catch (error) {
 
+			if (!isCurrent()) return;
+
 			resetNicknameStatus();
 
 			// Fail-closed sui canali registered-only.
@@ -620,5 +623,122 @@ document.addEventListener('DOMContentLoaded', function () {
 
 		}
 
-		});
-});
+	});
+
+	return function reset() {
+		submission++;
+		nicknameVerifiedForSubmit = false;
+		resetNicknameStatus();
+		if (entryStep) entryStep.hidden = false;
+		if (authStep) authStep.hidden = true;
+		if (passwordInput) passwordInput.value = '';
+		if (ssoToken) ssoToken.value = '';
+		if (ssoReconnectToken) ssoReconnectToken.value = '';
+		if (identityMenu && !identityMenu.hidden) identityToggle?.click();
+	};
+}
+
+async function fetchCard(signal) {
+	const response = await fetch('/chat/entry', {
+		headers: { Accept: 'text/html' },
+		credentials: 'same-origin',
+		redirect: 'error',
+		cache: 'no-store',
+		signal
+	});
+
+	if (!response.ok || !response.headers.get('Content-Type')?.startsWith('text/html')) {
+		throw new Error();
+	}
+
+	const template = document.createElement('template');
+	template.innerHTML = await response.text();
+	const card = template.content.firstElementChild;
+
+	if (!card?.matches('article.mv-town-form-card') || card.nextElementSibling
+		|| !card.querySelector('form#landing-chat-form, .mv-town-registered-only')) {
+		throw new Error();
+	}
+	return card;
+}
+
+function initChat() {
+	const inline = document.querySelector('#entra .mv-town-entry-form > .mv-town-form-card');
+	const resetInline = bindChatForm(document.getElementById('landing-chat-form'));
+	const dialog = document.getElementById('mv-chat-dialog');
+	if (!dialog?.showModal || !window.AbortController) return;
+
+	const body = dialog.querySelector('[data-chat-body]');
+	const close = dialog.querySelector('[data-chat-close]');
+	const loading = dialog.querySelector('[data-chat-loading]');
+	const error = dialog.querySelector('[data-chat-error]');
+	if (!body || !close || !loading || !error) return;
+
+	let opener, slot, request, reset;
+
+	close.addEventListener('click', () => dialog.close());
+	dialog.addEventListener('close', () => {
+		request?.abort();
+		reset?.();
+		if (slot) slot.replaceWith(inline);
+		body.replaceChildren();
+		document.documentElement.classList.remove('mv-chat-open');
+		opener?.focus({ preventScroll: true });
+		opener = slot = request = reset = null;
+	});
+
+	async function open(event) {
+		if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey
+			|| event.metaKey || event.shiftKey) return;
+
+		if (opener || dialog.open) {
+			event.preventDefault();
+			return;
+		}
+
+		loading.hidden = !!inline;
+		error.hidden = true;
+		dialog.showModal();
+		event.preventDefault();
+		opener = event.currentTarget;
+		document.documentElement.classList.add('mv-chat-open');
+		dialog.scrollTop = 0;
+
+		if (inline) {
+			// Sposta il modulo già attivo, mantenendo lo spazio e i dati inseriti.
+			slot = document.createElement('div');
+			slot.style.height = inline.offsetHeight + 'px';
+			inline.replaceWith(slot);
+			body.append(inline);
+			reset = resetInline;
+		} else {
+			const controller = new AbortController();
+			request = controller;
+			try {
+				const card = await fetchCard(controller.signal);
+				if (controller.signal.aborted || !dialog.open) return;
+				body.append(card);
+				reset = bindChatForm(card.querySelector('#landing-chat-form'));
+			} catch {
+				if (controller.signal.aborted || !dialog.open) return;
+				body.replaceChildren();
+				error.hidden = false;
+			}
+			loading.hidden = true;
+		}
+
+		const first = dialog.querySelector(
+			'[data-chat-error]:not([hidden]) a, .mv-town-registered-only-login, '
+			+ '[data-chat-step]:not([hidden]) :is(#nickinput:not([type=hidden]), '
+			+ '[data-chat-identity-toggle], #nspwd, .mv-town-submit)'
+		);
+		first?.focus({ preventScroll: true });
+	}
+
+	for (const link of document.querySelectorAll('a[data-chat-entry-open]')) {
+		link.addEventListener('click', open);
+	}
+}
+
+document.addEventListener('DOMContentLoaded', initChat);
+})();

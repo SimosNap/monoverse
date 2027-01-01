@@ -7,6 +7,7 @@ use Monoverse\Core\Container;
 use Monoverse\Core\Blocks\Content\HtmlBlock;
 use Monoverse\Core\Blocks\Content\LatestArticlesBlock;
 use Monoverse\Core\Blocks\Content\UpcomingEventsBlock;
+use Monoverse\Core\Blocks\Community\ChatEntryBlock;
 use Monoverse\Core\Blocks\Community\UsersInChatBlock;
 use Monoverse\Core\Blocks\Community\LatestMembersBlock;
 use Monoverse\Core\Blocks\Content\CategoriesBlock;
@@ -53,6 +54,9 @@ final class BlockProvider
             new LatestVideoBlock(
                 $container->get(PostService::class)
             )
+        );
+        $registry->register(
+            $container->get(ChatEntryBlock::class)
         );
         $registry->register(
             $container->get(UsersInChatBlock::class)

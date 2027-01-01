@@ -1180,6 +1180,11 @@ return [
 			'description' => 'Displays radio status, listeners, bitrate, codec and active mounts.',
 		],
 
+		'chat_entry' => [
+			'label' => 'Join chat',
+			'description' => 'Adds a button that opens the chat sign-in form on the current page.',
+		],
+
 		'users_in_chat' => [
 			'label' => 'Now in chat',
 			'description' => 'Displays the people currently connected to the IRC chat.',
@@ -1241,6 +1246,13 @@ return [
 			],
 			'show_avatar' => [
 				'label' => 'Show avatars',
+			],
+		],
+
+		'chat_entry' => [
+			'show_icon' => [
+				'label' => 'Show the button icon',
+				'help' => 'Use the public title to customize the button text. Leave it blank to follow the site language.',
 			],
 		],
 

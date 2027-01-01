@@ -74,7 +74,9 @@ class App
                 \Monoverse\Services\ThemeService::class
             );
 
-            if ($this->request->isGet() && in_array($this->request->path(), ['/', '/ping'], true)) {
+            if ($this->request->isGet()
+                && in_array($this->request->path(), ['/', '/ping', '/chat', '/chat/entry'], true)
+            ) {
                 $settingsService->all();
             }
 
@@ -340,6 +342,13 @@ class App
                     )
                 );
             }
+        );
+
+        $this->container->set(
+            \Monoverse\Core\Blocks\Community\ChatEntryBlock::class,
+            static fn (Container $container) => new \Monoverse\Core\Blocks\Community\ChatEntryBlock(
+                $container->get(View::class)
+            )
         );
 
         $this->container->set(
@@ -1518,7 +1527,6 @@ class App
                    $container->get(Response::class),
                    $container->get(Session::class),
                    $container->get(\Monoverse\Services\NotificationService::class),
-                   $container->get(\Monoverse\Services\ProfileService::class),
                    $container->get(\Monoverse\Services\SimosNapService::class),
                    $container->get(
                        \Monoverse\Core\Blocks\BlockManager::class
@@ -1818,6 +1826,7 @@ class App
             $this->container->get(\Monoverse\Controllers\HomeController::class)->index();
         });
         $this->router->get('/chat', [$landingChatController, 'index']);
+        $this->router->get('/chat/entry', [$landingChatController, 'entry']);
         $this->router->get(
             '/register',
             [$registerController, 'index']

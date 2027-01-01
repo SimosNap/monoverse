@@ -1180,6 +1180,11 @@ return [
 			'description' => 'Mostra stato della radio, ascoltatori, bitrate, codec e mount attivi.',
 		],
 
+		'chat_entry' => [
+			'label' => 'Entra in chat',
+			'description' => 'Aggiunge un pulsante che apre il modulo di accesso alla chat nella pagina corrente.',
+		],
+
 		'users_in_chat' => [
 			'label' => 'Adesso in chat',
 			'description' => 'Mostra le persone presenti in questo momento nella chat IRC.',
@@ -1241,6 +1246,13 @@ return [
 			],
 			'show_avatar' => [
 				'label' => 'Mostra avatar',
+			],
+		],
+
+		'chat_entry' => [
+			'show_icon' => [
+				'label' => 'Mostra l’icona sul pulsante',
+				'help' => 'Il titolo pubblico personalizza il testo del pulsante. Se lo lasci vuoto, il testo segue la lingua del sito.',
 			],
 		],
 

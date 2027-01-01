@@ -7,6 +7,9 @@ use Monoverse\Core\Database;
 
 class SettingsService
 {
+    private array $rowsByKey = [];
+    private ?array $allSettings = null;
+
     public function __construct(
         private Database $database
     ) {
@@ -14,7 +17,11 @@ class SettingsService
 
     public function get(string $key, mixed $default = null): mixed
     {
-        $row = $this->database->fetchOne(
+        if ($this->allSettings !== null && array_key_exists($key, $this->allSettings)) {
+            return $this->allSettings[$key];
+        }
+
+        $row = $this->rowsByKey[$key] ??= $this->database->fetchOne(
             'SELECT setting_value FROM settings WHERE setting_key = ? LIMIT 1',
             [$key]
         );
@@ -43,10 +50,17 @@ class SettingsService
                 $now,
             ]
         );
+
+        $this->rowsByKey = [];
+        $this->allSettings = null;
     }
 
     public function all(): array
     {
+        if ($this->allSettings !== null) {
+            return $this->allSettings;
+        }
+
         $rows = $this->database->fetchAll(
             'SELECT setting_key, setting_value FROM settings ORDER BY setting_key ASC'
         );
@@ -56,6 +70,8 @@ class SettingsService
         foreach ($rows as $row) {
             $settings[$row['setting_key']] = $row['setting_value'];
         }
+
+        $this->allSettings = $settings;
 
         return $settings;
     }

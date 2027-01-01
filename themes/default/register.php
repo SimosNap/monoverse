@@ -34,18 +34,6 @@ declare(strict_types=1);
 
         </div>
 
-        <div
-            class="mv-register-hero-visual"
-            aria-hidden="true"
-        >
-            <img
-                src="/themes/default/assets/images/register/account-access-flow.webp"
-                alt=""
-                loading="eager"
-                decoding="async"
-            >
-        </div>
-
     </header>
 
     <div class="mv-register-grid">

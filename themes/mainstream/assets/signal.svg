@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 240">
+  <defs>
+    <linearGradient id="pop" x2=".8" y2="1">
+      <stop stop-color="#ff966f"/><stop offset=".48" stop-color="#ff4078"/><stop offset="1" stop-color="#e11ec4"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" x2=".8" y2=".6">
+      <stop stop-color="#46fbff"/><stop offset="1" stop-color="#55a1ff"/>
+    </linearGradient>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.5" fill="#fff" opacity=".66"/>
+    </pattern>
+    <path id="shine" d="M0-23Q2-2 23 0Q2 2 0 23Q-2 2-23 0Q-2-2 0-23"/>
+  </defs>
+  <circle cx="302" cy="112" r="148" fill="#3623c5"/>
+  <path d="M91-12V120L274-12Z" fill="url(#dots)"/>
+  <path d="M111 284 297-21" stroke="#faff71" stroke-width="57"/>
+  <g transform="translate(288 103) rotate(-35)" fill="none">
+    <ellipse rx="135" ry="78" cy="14" stroke="#170e82" stroke-width="60"/>
+    <ellipse rx="135" ry="78" stroke="url(#pop)" stroke-width="60"/>
+    <path d="M-147-6C-147-50-64-98 5-94" stroke="#ffbb9b" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M30 245C162 254 122 95 226 142S290 259 472 77" stroke="url(#blue)" stroke-width="37" fill="none"/>
+  <path d="M28 247C165 243 121 96 226 142S290 260 472 77" stroke="#2621bb" stroke-width="2.5" stroke-dasharray="3 7" fill="none"/>
+  <g fill="#faff71">
+    <use href="#shine" x="125" y="107"/><use href="#shine" x="400" y="46"/>
+    <circle cx="165" cy="39" r="6"/><circle cx="360" cy="210" r="5"/>
+  </g>
+  <g fill="white"><use href="#shine" x="334" y="137"/><circle cx="76" cy="134" r="4"/></g>
+</svg>

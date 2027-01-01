@@ -1,0 +1,100 @@
+/* Mainstream · bright pop station, clean editorial pages. */
+:root {
+    --mv-bg: #f2f4fb;
+    --mv-surface: #fff;
+    --mv-soft: #f4f6fd;
+    --mv-border: #dce1ef;
+    --mv-text: #303451;
+    --mv-ink: #131635;
+    --mv-muted: #59617e;
+    --mv-primary: #383bf4;
+    --mv-link: #3133c9;
+    --mv-cta: #3234df;
+    --mv-radius: 8px;
+    --radio-bg: #3432eb;
+    --radio-ink: #fff;
+    --radio-accent: #faff71;
+    --radio-on-accent: #171644;
+    --radio-led: #86f9ff;
+    --radio-art: url("../signal.svg");
+    --radio-filter: brightness(0) saturate(100%) invert(25%) sepia(98%) saturate(4583%) hue-rotate(239deg);
+}
+.mv-site-brand-copy strong {
+    color: var(--mv-link);
+    font-size: 1.24rem;
+    font-weight: 860;
+    letter-spacing: -.05em;
+}
+.mv-site-brand-mark[aria-hidden] { background: var(--radio-bg); color: var(--radio-accent); }
+.mv-site-nav-main > a.is-active { box-shadow: inset 0 -3px var(--mv-primary); }
+.mv-site-nav-main > a:hover { color: var(--mv-link); }
+.mv-azuracast-widget, .mv-widget .mv-azuracast-header { border: 0; }
+.mv-azuracast-widget {
+    box-shadow: inset 0 0 0 1px var(--mv-border);
+    padding: var(--mv-pad);
+    gap: .85rem;
+}
+.mv-widget .mv-azuracast-header { padding: 0; }
+.mv-widget header h3, .chanzine-card-title, .chanzine-article-title-row h1 {
+    font-weight: 810;
+    letter-spacing: -.03em;
+}
+.mv-widget :is(.mv-upcoming-events-header, .mv-azuracast-header, .mv-widget-header, .mv-categories-header) h3 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+.mv-widget :is(.mv-upcoming-events-header, .mv-azuracast-header, .mv-widget-header, .mv-categories-header) h3::before {
+    content: "";
+    flex: 0 0 19px;
+    height: 18px;
+    background:
+        linear-gradient(#ff476f 0 0) 0 center / 4px 50%,
+        linear-gradient(#4139ec 0 0) 7px center / 4px 100%,
+        linear-gradient(#2676f8 0 0) 14px center / 4px 72%;
+    background-repeat: no-repeat;
+    transform: skew(-10deg);
+}
+.mv-azuracast-deck-title { letter-spacing: -.04em; font-weight: 825; }
+.mv-azuracast-deck-cover { box-shadow: 0 2px 6px #10164325; }
+.mv-azuracast-style-modern .mv-azuracast-on-air i { color: var(--radio-accent); }
+.mv-azuracast-mini-player { border-left: 4px solid var(--mv-primary); }
+.mv-azuracast-history h4 { color: var(--mv-muted); }
+.mv-azuracast-history-body strong { color: var(--mv-ink); }
+.mv-azuracast-stat strong { color: var(--mv-link); font-size: 1.25rem; }
+.mv-widget .mv-upcoming-events-item:hover, .mv-widget .mv-latest-audio-link:hover { background: var(--mv-soft); }
+.mv-site-brand-mark, .chanzine-card-cover-link, .ping-link-preview { background-color: var(--mv-soft); }
+.chanzine-page-layout .chanzine-header { padding: .2rem 0 0; }
+.chanzine-header h1 { font-weight: 850; letter-spacing: -.04em; }
+.chanzine-card-meta, .chanzine-article-meta { font-variant-numeric: tabular-nums; }
+.chanzine-card-category { font-weight: 770; }
+.chanzine-card-actions .button { font-weight: 700; }
+.chanzine-article-header { border-bottom-color: var(--mv-border); }
+.ping-feed-tab.is-active { box-shadow: inset 0 -3px var(--mv-primary); }
+.ping-action:hover { color: var(--mv-link); background: var(--mv-tint); }
+.ping-audio-item .ping-audio-player { border-left: 4px solid var(--mv-primary); }
+.mv-town-channel-card-header, .mv-town-form-header { background: #ebedff; }
+.mv-town-channel-card-header h3, .mv-town-form-header h3 { font-weight: 800; }
+.mv-town-form-header-icon, .mv-town-channel-card-icon { font-size: 1.1rem; }
+@container (max-width: 619px) {
+    .mv-azuracast-style-modern .mv-azuracast-deck {
+        background-image: linear-gradient(90deg, #faff71 32%,#ff6284 32% 65%,#60e8ff 65%);
+        background-size: 100% 4px;
+        background-position: top;
+        background-repeat: no-repeat;
+    }
+}
+@media (min-width: 980px) {
+    .chanzine-list > .chanzine-card:first-child {
+        grid-column: 1 / -1;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .chanzine-list > .chanzine-card:first-child .chanzine-card-cover-link {
+        width: 100%; aspect-ratio: 3.2; flex-basis: auto;
+    }
+    .chanzine-list > .chanzine-card:first-child .chanzine-card-cover {
+        height: 100%; max-height: 255px; aspect-ratio: 3.2; object-fit: cover;
+    }
+    .chanzine-list > .chanzine-card:first-child .chanzine-card-title { font-size: 1.6rem; }
+}

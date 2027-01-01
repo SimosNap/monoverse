@@ -15,7 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			button.addEventListener('click', (event) => {
 
 				event.preventDefault();
-				event.stopPropagation();
 
 				document
 					.querySelectorAll(
@@ -76,7 +75,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			button.addEventListener('click', (event) => {
 
 				event.preventDefault();
-				event.stopPropagation();
 
 				document
 					.querySelectorAll(
@@ -147,7 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
 			button.addEventListener('click', (event) => {
 
 				event.preventDefault();
-				event.stopPropagation();
 
 				document
 					.querySelectorAll(

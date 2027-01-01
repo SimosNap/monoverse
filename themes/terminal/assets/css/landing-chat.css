@@ -75,14 +75,6 @@
 	  ========================================================== */
 
    .mv-town-hero {
-	   display: grid;
-	   grid-template-columns:
-		   minmax(0, 46%)
-		   minmax(0, 54%);
-
-	   align-items: center;
-	   gap: 0;
-
 	   width: 100%;
 
 	   padding: 8px 0 0;
@@ -147,7 +139,7 @@
    }
 
    .mv-town-hero-identity p {
-	   max-width: 460px;
+	   max-width: 68ch;
 
 	   margin: 12px 0 0;
 
@@ -166,23 +158,10 @@
 @media (min-width: 601px) and (max-width: 900px) {
 
 	   .mv-town-hero {
-		   grid-template-columns:
-			   minmax(0, 44%)
-			   minmax(0, 56%);
-
 		   padding: 12px 0 0;
 	   }
 
-	   .mv-town-hero-identity {
-		   min-width: 0;
-
-		   padding-right: 20px;
-		   padding-left: 24px;
-	   }
-
 	   .mv-town-hero-identity p {
-		   max-width: 340px;
-
 		   font-size: 14px;
 		   line-height: 1.5;
 	   }
@@ -207,10 +186,6 @@
 	}
 
 	.mv-town-hero {
-		grid-template-columns: 1fr;
-
-		gap: 8px;
-
 		width: 100%;
 
 		padding: 14px 0 4px;
@@ -2450,96 +2425,6 @@
 
 	.mv-town-registered-only-actions {
 		margin-left: 0;
-	}
-
-}
-
-/* ==========================================================
-   Hero illustration — Desktop / Tablet
-   ========================================================== */
-
-.mv-town-hero-visual {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-
-	width: 100%;
-	min-width: 0;
-
-	overflow: visible;
-}
-
-.mv-town-hero-visual img {
-	display: block;
-
-	width: 88%;
-	max-width: 520px;
-	height: auto;
-
-	margin: 0 auto;
-
-	object-fit: contain;
-
-	transform: none;
-}
-
-/* ==========================================================
-   Desktop compatto — Hero identity
-   ========================================================== */
-
-@media (min-width: 901px) and (max-width: 1099px) {
-
-	.mv-town-hero-identity {
-		padding-right: 24px;
-		padding-left: 28px;
-	}
-
-}
-
-/* ==========================================================
-   Tablet
-   ========================================================== */
-
-@media (min-width: 601px) and (max-width: 900px) {
-
-	.mv-town-hero-visual img {
-		width: 86%;
-		max-width: none;
-	}
-
-}
-
-/* ==========================================================
-   Mobile
-   ========================================================== */
-
-@media (max-width: 600px) {
-
-	.mv-town-hero-visual {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		width: 100%;
-
-		margin: 8px 0 0;
-
-		overflow: hidden;
-	}
-
-	.mv-town-hero-visual img {
-		display: block;
-
-		width: calc(100% - 48px);
-		max-width: calc(100% - 48px);
-		height: auto;
-
-		margin: 0 auto;
-		margin-top: 16px;
-		margin-bottom: 16px;
-		object-fit: contain;
-
-		transform: none;
 	}
 
 }

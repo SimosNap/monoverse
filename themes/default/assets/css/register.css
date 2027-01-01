@@ -10,11 +10,6 @@
    ========================================================================== */
 
 .mv-register-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 470px);
-    align-items: center;
-    gap: 42px;
-
     margin-bottom: 28px;
     padding: 38px 40px;
 
@@ -31,7 +26,7 @@
 .mv-register-hero-content {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 14px;
     min-width: 0;
 }
 
@@ -46,16 +41,16 @@
 
     flex: 0 0 auto;
 
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
 
     border: 1px solid var(--mv-border);
-    border-radius: 15px;
+    border-radius: var(--mv-radius, 8px);
 
     background: var(--mv-surface-soft);
     color: var(--mv-text);
 
-    font-size: 23px;
+    font-size: 19px;
 }
 
 .mv-register-hero h1 {
@@ -70,31 +65,13 @@
 }
 
 .mv-register-hero p {
-    margin: 10px 0 0;
-    max-width: 520px;
+    margin: 5px 0 0;
+    max-width: 68ch;
 
     color: var(--mv-text-muted);
 
     font-size: 15px;
     line-height: 1.6;
-}
-
-.mv-register-hero-visual {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    min-width: 0;
-}
-
-.mv-register-hero-visual img {
-    display: block;
-
-    width: 100%;
-    max-width: 470px;
-    height: auto;
-
-    object-fit: contain;
 }
 
 
@@ -341,15 +318,7 @@
     }
 
     .mv-register-hero {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 26px;
-
         padding: 32px;
-    }
-
-    .mv-register-hero-visual img {
-        width: min(100%, 560px);
-        max-width: 560px;
     }
 
     .mv-register-grid {
@@ -383,10 +352,6 @@
     }
 
     .mv-register-hero {
-        grid-template-columns: minmax(0, 1fr);
-        align-items: stretch;
-        gap: 22px;
-
         margin-bottom: 20px;
         padding: 22px;
 
@@ -395,16 +360,14 @@
 
     .mv-register-hero-content {
         align-items: flex-start;
-        gap: 14px;
+        gap: 10px;
     }
 
     .mv-register-hero-icon {
-        width: 48px;
-        height: 48px;
+        width: 38px;
+        height: 38px;
 
-        border-radius: 13px;
-
-        font-size: 20px;
+        font-size: 17px;
     }
 
     .mv-register-hero h1 {
@@ -413,19 +376,7 @@
     }
 
     .mv-register-hero p {
-        margin-top: 8px;
-
         font-size: 14px;
-    }
-
-    .mv-register-hero-visual {
-        width: 100%;
-    }
-
-    .mv-register-hero-visual img {
-        width: 100%;
-        max-width: 440px;
-        margin: 0 auto;
     }
 
     .mv-register-grid {

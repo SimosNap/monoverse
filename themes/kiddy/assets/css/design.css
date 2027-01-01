@@ -1,0 +1,112 @@
+/* Kiddy — illustrated stationery, bold edges and a quiet reading surface. */
+:root {
+    --mv-primary: #6942bd;
+    --mv-link: #6237ad;
+    --mv-ink: #302546;
+    --mv-text: #3c3651;
+    --mv-muted: #645875;
+    --mv-border: #dcd5e8;
+    --mv-surface: #fffefa;
+    --mv-bg: #fff7de;
+    --mv-soft: #f5f0ff;
+    --mv-radius: 8px;
+    --mv-gap: 1.15rem;
+    --mv-heading: ui-rounded, "Avenir Next Rounded", "Trebuchet MS", system-ui, sans-serif;
+    --mv-sun: #ffda4b;
+    --mv-coral: #ff8c83;
+    --mv-aqua: #73e3d3;
+    --mv-card-shadow: 3px 3px 0 var(--mv-ink);
+}
+body {
+    background-image: radial-gradient(circle, #ecdcb1 1px, transparent 1.25px);
+    background-size: 19px 19px;
+}
+body > .mv-site-header { background: var(--mv-sun); border-bottom: 2px solid var(--mv-ink); }
+.mv-site-brand-mark[aria-hidden] {
+    background: transparent;
+    color: var(--mv-ink);
+    transform: rotate(-10deg);
+    font-size: 1.92rem;
+    overflow: visible;
+}
+.mv-site-brand-copy strong { font: 850 1.35rem/1.1 var(--mv-heading); color: var(--mv-ink); letter-spacing: -.04em; }
+.mv-site-brand-copy small { color: #59451c; }
+.mv-site-nav-main > a { font: 760 .91rem/1.3 var(--mv-heading); color: var(--mv-ink); }
+.mv-site-nav-main > a.is-active { color: var(--mv-ink); }
+.mv-site-nav-main > a:hover { color: var(--mv-link); }
+.mv-site-nav a.mv-nav-login, .mv-nav-toggle {
+    color: var(--mv-ink) !important;
+    background: #fff;
+    border: 2px solid var(--mv-ink);
+    box-shadow: 2px 2px var(--mv-ink);
+}
+@media (min-width: 821px) {
+    .mv-site-nav-main > a.is-active {
+        background: var(--mv-surface);
+        box-shadow: 2px 2px 0 var(--mv-ink);
+        border: 2px solid var(--mv-ink);
+        padding: .25rem .55rem;
+        border-radius: 5px;
+        transform: rotate(-2deg);
+    }
+}
+.chanzine-card, .chanzine-article, .ping-card, .ping-feed-tabs, .mv-widget, .chanzine-discussion,
+.mv-town-form-card, .mv-town-channel-card, .mv-card, .mv-member-card, .mv-public-profile-card,
+.ping-search, .chanzine-search, .mv-register-card, .askverse-header {
+    border: 2px solid var(--mv-ink);
+    box-shadow: var(--mv-card-shadow);
+}
+.chanzine-page-layout .chanzine-header { padding: .2rem .25rem; }
+.chanzine-header h1, .chanzine-article-title-row h1, .chanzine-card-title,
+.chanzine-content h2, .mv-widget h3 { font-weight: 850; }
+.chanzine-header h1::after, .chanzine-discussion-copy h2::after,
+.mv-town-registered-only-copy h3::after {
+    content: "";
+    display: inline-block;
+    width: .89em;
+    height: .88em;
+    margin-left: .35em;
+    background: #ed6b54;
+    clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 61%, 50% 100%, 38% 62%, 0 50%, 38% 36%);
+    transform: rotate(12deg);
+}
+.chanzine-card-cover-link, .chanzine-article-cover { border-bottom: 2px solid var(--mv-ink); }
+.chanzine-card-category, .ping-link-badge {
+    border-radius: 3px;
+    background: var(--mv-aqua);
+    color: var(--mv-ink);
+    font-weight: 750;
+    padding: .1rem .42rem;
+    margin-bottom: .5rem;
+}
+.chanzine-card:nth-child(3n+2) .chanzine-card-category { background: var(--mv-coral); }
+.chanzine-card:nth-child(3n+3) .chanzine-card-category { background: var(--mv-sun); }
+.chanzine-card:hover { border-color: var(--mv-ink); box-shadow: 4px 4px var(--mv-link); }
+.chanzine-card-actions .button { text-decoration: underline; text-decoration-thickness: 2px; }
+.chanzine-discussion { position: relative; background: #eadfff; }
+.chanzine-discussion-icon { color: var(--mv-ink); }
+.chanzine-discussion-copy p { color: var(--mv-text); }
+.chanzine-sidebar-card { margin-left: .35rem; }
+.chanzine-article-body { padding-top: 1rem; }
+.chanzine-content h2 { border-left: .33rem solid var(--mv-sun); padding-left: .48rem; }
+.chanzine-content blockquote { border-color: var(--mv-coral); }
+.chanzine-article-cover { border-radius: 6px 6px 0 0; }
+.mv-widget-title, .mv-users-in-chat-header, .mv-categories-header {
+    border-bottom: 2px dashed #d1c5df;
+}
+.mv-town-form-header, .mv-town-channel-card-header { background: #d6f9ee; }
+.mv-town-form-header-icon, .mv-town-registered-only-icon { background: var(--mv-sun); color: var(--mv-ink); }
+.ping-feed-tab.is-active, .ping-feed-tab.is-active i { color: var(--mv-ink); background: var(--mv-aqua); }
+.ping-feed-tab.is-active::after { display: none; }
+.ping-avatar { border: 2px solid var(--mv-ink); }
+.ping-card .ping-username { font: 800 1rem var(--mv-heading); }
+.ping-card:nth-child(3n+2) .ping-username { color: #ad3150; }
+.ping-card:nth-child(3n+3) .ping-username { color: #02675b; }
+.ping-actions { border-top: 2px dashed #e2d9ec; }
+.ping-votes { background: var(--mv-sun); border: 1px solid var(--mv-ink); }
+.ping-votes .ping-score, .ping-votes .ping-vote { color: var(--mv-ink); }
+@media (max-width: 680px) {
+    :root { --mv-gap: .95rem; --mv-card-shadow: 2px 2px 0 var(--mv-ink); }
+    .mv-nav-toggle { height: 39px; width: 41px; }
+    .chanzine-article-body { padding-inline: .8rem; }
+}

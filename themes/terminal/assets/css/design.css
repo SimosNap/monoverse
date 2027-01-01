@@ -1,0 +1,139 @@
+/* Terminal — CLI details frame the text, prose uses a proportional face. */
+:root {
+    color-scheme: dark;
+    --mv-bg: #0c1014;
+    --mv-surface: #12181e;
+    --mv-soft: #192129;
+    --mv-border: #2a363e;
+    --mv-ink: #f0f5f7;
+    --mv-text: #d5dee3;
+    --mv-muted: #a4b2bd;
+    --mv-primary: #61e6ad;
+    --mv-link: var(--mv-primary);
+    --mv-cta: var(--mv-primary);
+    --mv-on-cta: #0a221b;
+    --mv-radius: 4px;
+    --mv-gap: .8rem;
+    --mv-pad: .9rem;
+    --mv-bar: 50px;
+    --mv-rail: 274px;
+    --mv-terminal-bright: var(--mv-primary);
+    --mv-terminal-soft: var(--mv-text);
+    --mv-terminal-dim: var(--mv-muted);
+    --mv-terminal-panel: var(--mv-surface);
+    --mv-terminal-black: var(--mv-bg);
+    --mv-terminal-panel-alt: var(--mv-soft);
+    --mv-font-terminal: var(--mv-mono);
+}
+.mv-site-brand, .mv-site-nav, .chanzine-article-meta, .chanzine-card-meta,
+.chanzine-card-category, .ping-date, .ping-username, .mv-widget-title, .ping-feed-tab {
+    font-family: var(--mv-mono);
+}
+.mv-site-brand-mark[aria-hidden] { border: 0; flex-basis: 27px; color: var(--mv-link); font-size: 1.15rem; }
+.mv-site-brand-copy strong { color: var(--mv-ink); font-size: 1.02rem; }
+.mv-site-nav { font-size: .8rem; }
+.mv-site-nav-main > a.is-active { color: var(--mv-link); }
+.mv-site-nav-main > a.is-active::before {
+    position: static;
+    content: ">";
+    margin-right: .25rem;
+}
+.mv-site-nav a.mv-nav-login { padding: .45rem .8rem; background: transparent; color: var(--mv-link) !important; }
+.mv-site-nav a.mv-nav-login:hover { background: var(--mv-tint) !important; }
+.mv-nav-toggle span { background: var(--mv-primary); }
+.mv-hero h1, .mv-card h2, .mv-widget-title, .mv-widget h3 { color: var(--mv-ink); }
+.mv-widget-title, .chanzine-card-meta, .chanzine-article-meta, .ping-date { font-size: .77rem; }
+.mv-widget-title { font-size: .93rem; }
+.mv-town-field label::before, .mv-town-form-header h3::before, .mv-town-channel-card-header h3::before,
+.mv-town-registered-only-copy h3::before, .mv-town-channel-features h4::before, .mv-widget-title::before,
+.mv-widget-title::after, .mv-card h2::before, .mv-card h2::after { content: none; }
+.chanzine-header h1, .chanzine-content h2 { color: var(--mv-ink); }
+.chanzine-header h1::before, .chanzine-content h2::before {
+    content: "#";
+    color: var(--mv-link);
+    font-family: var(--mv-mono);
+    font-size: .86em;
+    margin-right: .42em;
+}
+.chanzine-page-layout.has-widget-sidebar .chanzine-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.chanzine-card:not(.events-card) {
+    display: grid;
+    grid-template-columns: minmax(130px, 28%) minmax(0, 1fr);
+    gap: 1rem;
+    border: 0;
+    border-top: 1px solid var(--mv-border);
+    border-radius: 0;
+    background: transparent;
+    padding: .9rem 0;
+    align-items: center;
+}
+.chanzine-card-cover-link { border-radius: var(--mv-radius); }
+.chanzine-card:not(.events-card) .chanzine-card-content { display: block; padding: 0; }
+.chanzine-card-meta, .chanzine-card-category { display: inline-block; margin: 0 .45rem .32rem 0; }
+.chanzine-card-title a:hover { color: var(--mv-link); }
+.chanzine-card-actions { padding-top: .35rem; }
+.chanzine-card-excerpt { -webkit-line-clamp: 3; }
+.chanzine-card-actions .button { width: auto; }
+.chanzine-article:not(.events-article) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(180px, 32%);
+    align-items: center;
+    column-gap: 1.2rem;
+    padding: .3rem .6rem 1rem 0;
+    background: transparent;
+    border: 0;
+}
+.chanzine-article:not(.events-article) .chanzine-article-body { display: contents; }
+.chanzine-article:not(.events-article) .chanzine-article-cover {
+    grid-area: 1 / 2;
+    border: 1px solid var(--mv-border);
+    border-radius: var(--mv-radius);
+    height: auto;
+    max-height: none;
+    aspect-ratio: auto;
+    align-self: center;
+}
+.chanzine-article:not(.events-article) .chanzine-article-header {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.chanzine-article-title-row h1 { font-size: clamp(1.5rem, 2.45vw, 1.85rem); line-height: 1.14; }
+.chanzine-article-excerpt { font: 400 .935rem/1.43 var(--mv-sans); color: #b7c5ce; }
+.chanzine-article:not(.events-article) .chanzine-content {
+    grid-column: 1/-1;
+    margin: 1.05rem 0 0;
+    padding-top: 1.02rem;
+    border-top: 1px solid var(--mv-border);
+}
+.chanzine-content { font-size: 1rem; line-height: 1.53; max-width: 42rem; }
+.chanzine-content p, .chanzine-content ul, .chanzine-content ol { margin-bottom: .78em; }
+.chanzine-content h2 { margin: 1.2em 0 .4em; font-size: 1.29rem; }
+.chanzine-content pre { background: var(--mv-surface); color: #c9efda; }
+.chanzine-content code:not(pre code) { color: #95d1ff; }
+.chanzine-content a:hover { color: #99f5cc; }
+.chanzine-discussion { border-left: 2px solid var(--mv-link); }
+.chanzine-discussion-link { grid-column: 1/-1; }
+.ping-header { margin-bottom: .35rem; }
+.ping-author { flex-flow: row wrap; align-items: baseline; gap: .2rem .65rem; }
+.ping-username { font-size: .89rem; }
+.ping-avatar { width: 32px; height: 32px; flex-basis: 32px; }
+.ping-content { font-size: .95rem; line-height: 1.44; }
+.ping-actions { margin-top: .42rem; padding-top: .28rem; }
+.ping-action:hover { color: var(--mv-link); }
+@media (max-width: 680px) {
+    .chanzine-article:not(.events-article) { padding: .12rem .25rem; grid-template-columns: minmax(0,1fr); }
+    .chanzine-article:not(.events-article) .chanzine-article-cover {
+        grid-area: 2 / 1;
+        margin: .85rem auto 0;
+        width: min(100%, 340px);
+    }
+    .chanzine-article:not(.events-article) .chanzine-content { margin: .9rem 0 0; padding-top: .85rem; }
+    .chanzine-card:not(.events-card) { grid-template-columns: 26% minmax(0,1fr); gap: .7rem; align-items: start; }
+    .chanzine-card-title { font-size: 1.06rem; }
+    .chanzine-card-excerpt { font-size: .86rem; }
+    .chanzine-card-meta, .chanzine-card-category { font-size: .73rem; }
+    .chanzine-card-cover-link { margin-top: .15rem; }
+    .chanzine-discussion-link { grid-column: 2; }
+}

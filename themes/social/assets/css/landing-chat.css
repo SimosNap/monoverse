@@ -99,7 +99,7 @@
 }
 
 .mv-town-hero-identity p {
-   max-width: 460px;
+   max-width: 68ch;
 
    margin: 12px 0 0;
 
@@ -116,23 +116,10 @@
 @media (min-width: 601px) and (max-width: 900px) {
 
 	   .mv-town-hero {
-		   grid-template-columns:
-			   minmax(0, 44%)
-			   minmax(0, 56%);
-
 		   padding: 12px 0 0;
 	   }
 
-	   .mv-town-hero-identity {
-		   min-width: 0;
-
-		   padding-right: 20px;
-		   padding-left: 24px;
-	   }
-
 	   .mv-town-hero-identity p {
-		   max-width: 340px;
-
 		   font-size: 14px;
 		   line-height: 1.5;
 	   }
@@ -157,10 +144,6 @@
 	}
 
 	.mv-town-hero {
-		grid-template-columns: 1fr;
-
-		gap: 8px;
-
 		width: 100%;
 
 		padding: 14px 0 4px;
@@ -2233,12 +2216,4 @@
 	.mv-town-registered-only-actions {
 		margin-left: 0;
 	}
-}
-
-/* ==========================================================
-   Hero illustration
-   ========================================================== */
-
-.mv-town-hero-visual {
-	display: none;
 }

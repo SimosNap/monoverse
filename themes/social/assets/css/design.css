@@ -1,0 +1,55 @@
+/* Social — warm paper, serif headlines and compact bylines. */
+:root {
+    --mv-primary: #a3364c;
+    --mv-link: #9c2a43;
+    --mv-bg: #f4f0ea;
+    --mv-surface: #fffefa;
+    --mv-text: #3c3432;
+    --mv-ink: #2b2223;
+    --mv-muted: #71635f;
+    --mv-border: #ded5cb;
+    --mv-radius: 4px;
+    --mv-heading: Georgia, "Times New Roman", serif;
+}
+body > .mv-site-header { border-top: 3px solid var(--mv-primary); }
+.mv-site-brand-mark[aria-hidden] {
+    font: 700 1.35rem var(--mv-heading);
+    background: var(--mv-primary);
+    color: #fff;
+}
+.mv-site-brand-copy strong { font: 700 1.42rem/1.12 var(--mv-heading); color: var(--mv-ink); }
+.mv-site-nav-main > a.is-active { color: var(--mv-link); text-decoration: underline; text-underline-offset: .42em; }
+.chanzine-page-layout .chanzine-header { border-bottom: 1px solid var(--mv-ink); padding-bottom: .85rem; }
+.chanzine-header h1 { font-size: 2rem; }
+.chanzine-card-title { font-size: 1.4rem; line-height: 1.14; }
+.chanzine-card-content { background: var(--mv-surface); }
+.chanzine-article { border: 0; background: transparent; }
+.chanzine-article-body { padding: .8rem 0 1.5rem; }
+.chanzine-article-header { border-bottom-color: var(--mv-ink); }
+.chanzine-article-excerpt { font: italic 1.16rem/1.4 var(--mv-heading); color: var(--mv-text); }
+.chanzine-article-title-row h1 { font-size: clamp(1.95rem,3.8vw,2.52rem); }
+.chanzine-content { font-size: 1.04rem; line-height: 1.6; }
+.chanzine-content h2 { font-size: 1.65rem; }
+.chanzine-content blockquote { font: italic 1.19rem/1.45 var(--mv-heading); background: var(--mv-surface); }
+.chanzine-discussion, .mv-widget { border-top: 2px solid var(--mv-primary); }
+.ping-username { color: var(--mv-ink); }
+.ping-header .ping-author { flex-flow: row wrap; gap: .25rem .65rem; align-items: baseline; }
+.ping-author .ping-date { font-size: .79rem; }
+.ping-username:hover, .ping-action:hover { color: var(--mv-link); }
+.ping-feed-tabs { border: 0; border-bottom: 1px solid var(--mv-border); border-radius: 0; }
+@media (min-width: 821px) {
+    .mv-site-nav-main { column-gap: .55rem; }
+    .mv-site-nav-main > a { padding-inline: .33rem; }
+}
+@media (min-width: 685px) {
+    .chanzine-card:first-child:not(.events-card) {
+        grid-column: 1/-1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+        align-items: center;
+        padding: .8rem;
+        column-gap: .95rem;
+    }
+    .chanzine-card:first-child:not(.events-card) .chanzine-card-content { padding: .3rem 0; }
+    .chanzine-card:first-child:not(.events-card) .chanzine-card-title { font-size: 1.6rem; }
+}

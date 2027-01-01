@@ -309,9 +309,7 @@
 			return;
 		}
 
-		toggle.addEventListener('click', function (event) {
-			event.stopPropagation();
-
+		toggle.addEventListener('click', function () {
 			const isOpen = !dropdown.hidden;
 
 			dropdown.hidden = isOpen;

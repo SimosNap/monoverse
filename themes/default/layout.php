@@ -382,6 +382,30 @@ $ogPublishedTime = trim(
     <?php endif; ?>
 
     <?php
+    // Opt in per theme. The installer and admin keep their own presentation.
+    $theme = trim((string) ($theme ?? 'default')) ?: 'default';
+    $communityCss = __DIR__ . '/assets/css/community.css';
+    $themeDesign = __DIR__ . '/../' . $theme . '/assets/css/design.css';
+    $useDesign = ($view ?? '') !== 'admin-login'
+        && !str_starts_with($view ?? '', 'installer')
+        && is_file($communityCss)
+        && is_file($themeDesign);
+    $radioCss = __DIR__ . '/assets/css/webradio.css';
+    $useRadio = $useDesign
+        && in_array($theme, ['mainstream', 'indie', 'rave90'], true)
+        && is_file($radioCss);
+    $withNavIcons = $useDesign && in_array($theme, ['telegram', 'discord', 'kiddy'], true);
+    $brandSymbol = $useDesign ? match ($theme) {
+        'telegram' => 'paper-plane',
+        'discord' => 'gamepad',
+        'kiddy' => 'face-laugh-beam',
+        'terminal' => 'terminal',
+        'mainstream' => 'tower-broadcast',
+        'indie' => 'record-vinyl',
+        'rave90' => 'compact-disc',
+        default => '',
+    } : '';
+
     $pageCssFiles = is_array($cssFiles ?? null)
         ? $cssFiles
         : ['base'];
@@ -421,22 +445,24 @@ $ogPublishedTime = trim(
             continue;
         }
 
-        $theme = trim((string) ($theme ?? 'default'));
-
-        if ($theme === '') {
-            $theme = 'default';
+        // The three radio designs share responsive versions of these widgets.
+        if ($useRadio && in_array($css, [
+            'widgets/azuracast',
+            'widgets/azuracast-mini-player',
+            'widgets/azuracast-requests',
+            'widgets/azuracast-stats',
+        ], true)) {
+            continue;
         }
 
-        $themeCssFile = __DIR__
-            . '/../'
-            . $theme
-            . '/assets/css/'
-            . $css
-            . '.css';
-
-        $cssTheme = is_file($themeCssFile)
-            ? $theme
-            : 'default';
+        // Reuse dark component styles without inheriting Terminal's views or JS.
+        $cssTheme = $theme;
+        if (!is_file(__DIR__ . '/../' . $theme . '/assets/css/' . $css . '.css')) {
+            $cssTheme = $useDesign && in_array($theme, ['discord', 'rave90'], true)
+                && is_file(__DIR__ . '/../terminal/assets/css/' . $css . '.css')
+                ? 'terminal'
+                : 'default';
+        }
         ?>
 
         <link
@@ -452,6 +478,17 @@ $ogPublishedTime = trim(
             ) ?>.css">
 
     <?php endforeach; ?>
+
+    <?php if ($useDesign): ?>
+        <link rel="stylesheet"
+            href="/themes/default/assets/css/community.css?v=<?= filemtime($communityCss) ?>">
+        <?php if ($useRadio): ?>
+            <link rel="stylesheet"
+                href="/themes/default/assets/css/webradio.css?v=<?= filemtime($radioCss) ?>">
+        <?php endif; ?>
+        <link rel="stylesheet"
+            href="/themes/<?= rawurlencode($theme) ?>/assets/css/design.css?v=<?= filemtime($themeDesign) ?>">
+    <?php endif; ?>
 
     <link
     rel="stylesheet"
@@ -511,7 +548,11 @@ $ogPublishedTime = trim(
                     class="mv-site-brand-mark"
                     aria-hidden="true">
 
-                    M
+                    <?php if ($brandSymbol !== ''): ?>
+                        <i class="fa-solid fa-<?= $brandSymbol ?>" aria-hidden="true"></i>
+                    <?php else: ?>
+                        M
+                    <?php endif; ?>
 
                 </span>
 
@@ -579,6 +620,7 @@ $ogPublishedTime = trim(
                     href="/"
                     class="<?= $isHome ? 'is-active' : '' ?>"
                     <?= $isHome ? 'aria-current="page"' : '' ?>>
+                    <?php if ($withNavIcons): ?><i class="fa-solid fa-house mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                     <?= htmlspecialchars(
                         $t('navigation.home'),
                         ENT_QUOTES,
@@ -598,6 +640,7 @@ $ogPublishedTime = trim(
                         <?= str_starts_with($currentPath, '/members')
                             ? 'aria-current="page"'
                             : '' ?>>
+                        <?php if ($withNavIcons): ?><i class="fa-solid fa-user-group mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                         <?= htmlspecialchars(
                             $t('navigation.members'),
                             ENT_QUOTES,
@@ -619,6 +662,7 @@ $ogPublishedTime = trim(
                         <?= str_starts_with($currentPath, '/ping')
                             ? 'aria-current="page"'
                             : '' ?>>
+                        <?php if ($withNavIcons): ?><i class="fa-solid fa-comments mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                         Ping
                     </a>
 
@@ -636,6 +680,7 @@ $ogPublishedTime = trim(
                         <?= str_starts_with($currentPath, '/chanzine')
                             ? 'aria-current="page"'
                             : '' ?>>
+                        <?php if ($withNavIcons): ?><i class="fa-solid fa-newspaper mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                         Chanzine
                     </a>
 
@@ -653,6 +698,7 @@ $ogPublishedTime = trim(
                         <?= str_starts_with($currentPath, '/events')
                             ? 'aria-current="page"'
                             : '' ?>>
+                        <?php if ($withNavIcons): ?><i class="fa-solid fa-calendar-days mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                         <?= htmlspecialchars(
                             $t('navigation.events'),
                             ENT_QUOTES,
@@ -674,6 +720,7 @@ $ogPublishedTime = trim(
                         <?= $currentPath === '/faq'
                             ? 'aria-current="page"'
                             : '' ?>>
+                        <?php if ($withNavIcons): ?><i class="fa-solid fa-circle-question mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                         <?= htmlspecialchars(
                             $t('navigation.faq'),
                             ENT_QUOTES,
@@ -696,6 +743,7 @@ $ogPublishedTime = trim(
                         <?= str_starts_with($currentPath, '/askverse')
                             ? 'aria-current="page"'
                             : '' ?>>
+                        <?php if ($withNavIcons): ?><i class="fa-solid fa-lightbulb mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                         AskVerse
                     </a>
 
@@ -903,6 +951,7 @@ $ogPublishedTime = trim(
                 <?php endif; ?>
 
                 <a href="/#entra">
+                    <?php if ($withNavIcons): ?><i class="fa-solid fa-hashtag mv-nav-icon" aria-hidden="true"></i><?php endif; ?>
                     <?= htmlspecialchars(
                         $t('navigation.join_chat'),
                         ENT_QUOTES,
@@ -1498,7 +1547,7 @@ $navCloseLabel = $t('navigation.close_menu');
     });
 
     window.addEventListener('resize', function () {
-        if (window.innerWidth >= 800) {
+        if (window.innerWidth > 820) {
             closeMenu();
         }
     });

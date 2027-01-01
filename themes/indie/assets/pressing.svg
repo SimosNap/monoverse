@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 240">
+  <defs>
+    <pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0V5" stroke="#29271e" stroke-width="2"/>
+    </pattern>
+    <pattern id="print" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".7" fill="#fff9df"/>
+    </pattern>
+    <path id="star" d="M0-45 8-20 27-36 21-12 44-14 25 3 45 13 19 14 29 38 7 22-4 45-9 20-30 34-20 10-45 9-24-4-42-21-15-16-18-42-1-24Z"/>
+  </defs>
+  <path fill="#f4502e" d="M115 245 157 128 151 126 186 70 178 65 201-5 419-7 409 253Z"/>
+  <path fill="url(#lines)" d="M67-15H272L183 94 86 74Z"/>
+  <g transform="translate(285 113) rotate(-14)">
+    <circle r="147" fill="#1c211d"/>
+    <g fill="none" stroke="#827c68" opacity=".7">
+      <circle r="139"/><circle r="134"/><circle r="130"/><circle r="125"/>
+      <circle r="115"/><circle r="111"/><circle r="107"/><circle r="103"/>
+      <circle r="93"/><circle r="89"/><circle r="85"/><circle r="81"/>
+      <circle r="76"/><circle r="71"/><circle r="67"/>
+    </g>
+    <path d="M-110-95A147 147 0 0 1-36-142L36 142A147 147 0 0 1 110 95Z" fill="url(#print)" opacity=".55"/>
+    <circle r="57" fill="#f6ecc9"/>
+    <path d="M-55-14A57 57 0 0 1 55-14Z" fill="#2847ad"/>
+    <path d="M-53 20H53M-38 34H38" stroke="#191d19" stroke-width="2"/>
+    <circle r="9" fill="#f2512b"/><circle r="4" fill="#1c211d"/>
+  </g>
+  <use href="#star" fill="#fff5c8" x="151" y="101"/>
+  <use href="#star" fill="#cf361e" x="147" y="96"/>
+  <path fill="#2847ad" d="M356 169 426 157 452 190 388 255 328 236Z"/>
+  <path d="M341 225 403 172M353 230 415 177M365 235 427 182" stroke="#faf0d0" stroke-width="5"/>
+  <path fill="#f4dc8c" opacity=".86" d="M75 199 192 172 198 180 194 182 199 194 196 199 78 224 80 214 75 213 77 207Z"/>
+</svg>

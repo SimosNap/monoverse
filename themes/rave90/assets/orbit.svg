@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 240">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#955aff"/><stop offset="1" stop-color="#5921ec" stop-opacity="0"/></radialGradient>
+    <pattern id="checks" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+      <path d="M0 0H12V12H0ZM12 12H24V24H12Z" fill="#c6a9ff"/>
+    </pattern>
+    <path id="spark" d="M0-17 2-3 15 0 2 3 0 17-2 3-15 0-2-3Z"/>
+    <g id="meridian" fill="none" stroke="#d4ff36" stroke-width="1.1">
+      <ellipse rx="13" ry="83"/><ellipse rx="36" ry="83"/><ellipse rx="57" ry="83"/><ellipse rx="73" ry="83"/>
+    </g>
+  </defs>
+  <circle cx="283" cy="119" r="188" fill="url(#glow)"/>
+  <path d="M95-5H446V28L124 185Z" fill="url(#checks)" opacity=".46"/>
+  <g transform="translate(253 119) rotate(-20)">
+    <g fill="none" stroke="#c3a9ff" stroke-width="1.2">
+      <ellipse rx="207" ry="44"/><ellipse rx="180" ry="60"/><ellipse rx="153" ry="74"/>
+      <ellipse rx="128" ry="91"/><ellipse rx="111" ry="110"/><ellipse rx="97" ry="131"/>
+    </g>
+    <circle r="83" fill="#191427" stroke="#d4ff36" stroke-width="2"/>
+    <use href="#meridian"/><use href="#meridian" transform="rotate(90)"/>
+    <circle r="51" fill="#d4ff36" stroke="#181325" stroke-width="3"/>
+    <g fill="#171224">
+      <ellipse cx="-17" cy="-14" rx="5" ry="13"/><ellipse cx="17" cy="-14" rx="5" ry="13"/>
+      <path d="M-34 7C-19 41 21 41 34 7C19 31-20 31-34 7Z"/>
+      <path d="m-39 11 11-8m57 0 10 8" stroke="#171224" stroke-width="3"/>
+    </g>
+    <path d="M-207 0C-207 58 207 58 207 0" fill="none" stroke="#edecff" stroke-width="2"/>
+    <circle cx="-146" cy="31" r="7" fill="#edecff"/>
+  </g>
+  <g fill="#f5f2ff"><use href="#spark" x="149" y="66"/><use href="#spark" x="115" y="219"/>
+    <use href="#spark" x="378" y="146"/><use href="#spark" x="323" y="16"/></g>
+  <path d="M346 206h80m-72 7h72m-62 7h62" stroke="#d4ff36" stroke-width="3"/>
+</svg>

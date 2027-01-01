@@ -1,0 +1,21 @@
+/* Default — retain the original mint as a marker and use darker ink for links. */
+:root {
+    --mv-primary: #42b992;
+    --mv-link: #087354;
+    --mv-cta: #223b43;
+    --mv-text: #263440;
+    --mv-ink: #13232e;
+    --mv-muted: #576675;
+    --mv-border: #dce3e6;
+    --mv-bg: #f5f7f8;
+    --mv-radius: 6px;
+}
+.mv-site-brand-mark[aria-hidden] { background: var(--mv-primary); color: #0c3028; }
+.mv-site-nav-main > a.is-active { box-shadow: inset 0 -2px var(--mv-primary); }
+.mv-site-nav-main > a:hover { color: var(--mv-link); }
+.mv-hero, .mv-card, .mv-widget { box-shadow: none; }
+.mv-button, button, select, input:not([type=checkbox],[type=radio]), textarea { border-radius: var(--mv-radius); }
+.chanzine-card-category { font-weight: 700; }
+.chanzine-article-header { border-bottom-color: var(--mv-border); }
+.chanzine-article-body { padding-block-start: 1.05rem; }
+.mv-site-brand-copy strong { letter-spacing: -.025em; }

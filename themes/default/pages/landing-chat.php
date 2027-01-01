@@ -101,10 +101,6 @@ $communityUpdates = [
 
 				</div>
 
-				<div class="mv-town-hero-visual">
-
-				</div>
-
 			</header>
 
 		<?php endif; ?>

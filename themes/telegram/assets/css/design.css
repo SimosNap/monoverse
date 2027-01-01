@@ -1,0 +1,140 @@
+/* Telegram — channel header, list on the left and messages on a quiet wallpaper. */
+:root {
+    --mv-primary: #1676b7;
+    --mv-link: #0869a6;
+    --mv-cta: #1176b5;
+    --mv-bg: #dcebf0;
+    --mv-ink: #162f42;
+    --mv-text: #253949;
+    --mv-muted: #526b7a;
+    --mv-border: #cfdee6;
+    --mv-soft: #eff5f8;
+    --mv-card-shadow: 0 1px 2px rgb(22 66 93 / .1);
+    --mv-radius: 8px;
+    --mv-bar: 56px;
+    --mv-gap: .85rem;
+    --mv-rail: 282px;
+}
+body {
+    background-color: var(--mv-bg);
+    background-image:
+        radial-gradient(circle at 8% 15%, #cce4f7, transparent 62%),
+        radial-gradient(circle at 91% 90%, #d8efdf, transparent 55%);
+    background-attachment: fixed;
+}
+body > .mv-site-header {
+    background: #186eaa;
+    border-color: #165f91;
+    box-shadow: 0 1px 4px #154e6a30;
+}
+.mv-site-brand, .mv-site-brand:hover, .mv-site-brand-copy strong, .mv-site-brand-copy small { color: white; }
+.mv-site-brand-mark[aria-hidden] { background: white; color: var(--mv-primary); border-radius: 50%; }
+.mv-site-brand-mark .fa-paper-plane { margin-right: 2px; }
+.mv-nav-toggle { background: transparent; border: 0; }
+.mv-nav-toggle span { background: white; }
+.mv-site-header :is(.mv-site-brand,.mv-nav-toggle):focus-visible { outline-color: white; }
+@media (min-width: 821px) {
+    .mv-site-nav-main { gap: .12rem; }
+    .mv-site-nav-main > a, .mv-site-nav-account > a, .mv-site-nav-dropdown-toggle,
+    .mv-site-header .mv-site-nav :is(.mv-site-nav-dropdown-toggle, .mv-account-nav-toggle,
+        .mv-mydoge-nav-toggle, .mv-locale-nav-toggle) {
+        color: white;
+        background: transparent;
+    }
+    .mv-site-nav-main > a { padding-inline: .62rem; border-radius: 5px; }
+    .mv-site-nav-main > a.is-active, .mv-site-nav-main > a:hover, .mv-site-nav-account > a:hover {
+        color: white;
+        background: #ffffff21;
+    }
+    .mv-site-nav a.mv-nav-login { background: white; color: var(--mv-link) !important; }
+    .mv-site-nav-main > a:focus-visible, .mv-site-nav-account > a:focus-visible,
+    .mv-site-header .mv-site-nav :is(.mv-site-nav-dropdown-toggle, .mv-account-nav-toggle,
+        .mv-mydoge-nav-toggle, .mv-locale-nav-toggle):focus-visible { outline-color: white; }
+}
+@media (min-width: 901px) {
+    .chanzine-article-layout, .chanzine-page-layout.has-widget-sidebar {
+        grid-template-columns: var(--mv-rail) minmax(0,1fr);
+        grid-auto-flow: dense;
+    }
+    .has-widget-sidebar > .chanzine-main, .chanzine-article-main { grid-column: 2; }
+    .chanzine-sidebar, .chanzine-article-sidebar { grid-column: 1; }
+}
+@media (min-width: 1201px) {
+    .ping-page-layout.has-widget-sidebar { grid-template-columns: var(--mv-rail) minmax(0, 1fr); }
+    .ping-sidebar-right { grid-column: 1; grid-row: 1; }
+    .has-widget-sidebar > .ping-feed { grid-column: 2; grid-row: 1; }
+}
+.chanzine-page-layout .chanzine-header {
+    background: var(--mv-surface);
+    border-radius: var(--mv-radius);
+    padding: .8rem 1rem;
+    box-shadow: var(--mv-card-shadow);
+}
+.chanzine-header h1 { font-size: 1.26rem; }
+.chanzine-header p { font-size: .85rem; }
+.chanzine-page-layout.has-widget-sidebar .chanzine-list {
+    grid-template-columns: minmax(0,1fr);
+    gap: 1px;
+    background: var(--mv-border);
+    border-radius: var(--mv-radius);
+    overflow: hidden;
+    box-shadow: var(--mv-card-shadow);
+}
+.chanzine-card:not(.events-card) {
+    display: grid;
+    grid-template-columns: 24% minmax(0, 1fr);
+    gap: .85rem;
+    align-items: center;
+    border: 0;
+    border-radius: 0;
+    padding: .95rem;
+}
+.chanzine-card:not(.events-card):hover { background: #f5faff; }
+.chanzine-card-cover-link { border-radius: 6px; }
+.chanzine-card:not(.events-card) .chanzine-card-content { display: block; padding: 0; }
+.chanzine-card-meta { float: right; margin-left: .4rem; }
+.chanzine-card-title { margin: .2rem 0 .25rem; font-size: 1.12rem; }
+.chanzine-card-excerpt { -webkit-line-clamp: 2; }
+.chanzine-card-actions { padding-top: .35rem; }
+.chanzine-card-actions .button { width: auto; }
+.chanzine-article { overflow: hidden; }
+.chanzine-article-body { padding-block-start: .8rem; }
+.chanzine-discussion { grid-template-columns: 1fr; gap: .55rem; }
+.chanzine-discussion-icon { display: none; }
+.chanzine-discussion-link { grid-column: 1; color: var(--mv-link); }
+.chanzine-sidebar-card a.chanzine-back-button { color: #075483; }
+.mv-widget, .ping-card, .chanzine-article { border-color: #8caebe59; }
+.ping-card { position: relative; border-bottom-left-radius: 2px; }
+.ping-header { margin-bottom: .38rem; }
+.ping-author { flex: 1; flex-flow: row wrap; gap: .2rem .45rem; align-items: baseline; }
+.ping-date { margin-inline-start: auto; font-size: .76rem; }
+.ping-actions { padding: 0; border-top: 0; margin-top: .45rem; }
+.ping-votes, .ping-action:hover { background: #e8f4fc; color: var(--mv-link); }
+.ping-feed-tab.is-active { color: var(--mv-link); background: transparent; }
+.ping-link-preview { border-inline-start: 3px solid var(--mv-link); }
+.mv-users-in-chat-user:hover, .mv-categories-list li > a:hover { background: #eff7fc; }
+@media (min-width: 681px) {
+    .ping-feed > #ping-infinite-list > .ping-card { margin-left: 52px; }
+    #ping-infinite-list > .ping-card > .ping-header > .ping-avatar {
+        position: absolute;
+        left: -52px;
+        top: 0;
+        margin: 0;
+    }
+    #ping-infinite-list > .ping-card::before {
+        content: "";
+        position: absolute;
+        inset: auto auto -1px -8px;
+        width: 10px;
+        height: 13px;
+        background: white;
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+}
+@media (max-width: 680px) {
+    .chanzine-card:not(.events-card) { padding: .75rem; align-items: start; gap: .65rem; }
+    .chanzine-card-cover-link { margin-top: .32rem; }
+    .chanzine-card-title { font-size: 1rem; }
+    .chanzine-card-excerpt { -webkit-line-clamp: 3; }
+    .chanzine-card-meta { font-size: .7rem; }
+}

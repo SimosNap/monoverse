@@ -222,6 +222,30 @@ class PostService
 		return true;
 	}
 
+	private function enrichPosts(array $posts): array
+	{
+		$media = [];
+		$codeBlocks = [];
+		$postIds = array_unique(array_column($posts, 'id'));
+
+		foreach (array_chunk($postIds, 500) as $ids) {
+			$media += $this->mediaService->findByPostIds($ids);
+			$codeBlocks += $this->codeBlocks->findByContentIds('ping', $ids);
+		}
+
+		foreach ($posts as &$post) {
+			$id = (int) $post['id'];
+			$post['media'] = $media[$id] ?? [];
+			$post['code_block'] = $codeBlocks[$id] ?? null;
+
+			$this->enrichDogeTip($post);
+		}
+
+		unset($post);
+
+		return $posts;
+	}
+
 	public function listPublished(
 		int $limit = 20,
 		int $offset = 0,
@@ -307,22 +331,7 @@ class PostService
 			$params
 		);
 
-		foreach ($posts as &$post) {
-			$post['media'] = $this->mediaService->findByPostId(
-				(int) $post['id']
-			);
-
-			$post['code_block'] = $this->codeBlocks->find(
-				'ping',
-				(int) $post['id']
-			);
-
-			$this->enrichDogeTip($post);
-		}
-
-		unset($post);
-
-		return $posts;
+		return $this->enrichPosts($posts);
 	}
 
 	public function searchPublished(
@@ -520,22 +529,7 @@ class PostService
 			$params
 		);
 
-		foreach ($posts as &$post) {
-			$post['media'] = $this->mediaService->findByPostId(
-				(int) $post['id']
-			);
-
-			$post['code_block'] = $this->codeBlocks->find(
-				'ping',
-				(int) $post['id']
-			);
-
-			$this->enrichDogeTip($post);
-		}
-
-		unset($post);
-
-		return $posts;
+		return $this->enrichPosts($posts);
 	}
 
 	public function listPublishedByMediaType(
@@ -655,22 +649,7 @@ class PostService
 			$params
 		);
 
-		foreach ($posts as &$post) {
-			$post['media'] = $this->mediaService->findByPostId(
-				(int) $post['id']
-			);
-
-			$post['code_block'] = $this->codeBlocks->find(
-				'ping',
-				(int) $post['id']
-			);
-
-			$this->enrichDogeTip($post);
-		}
-
-		unset($post);
-
-		return $posts;
+		return $this->enrichPosts($posts);
 	}
 
 	public function listPublishedFollowing(
@@ -763,22 +742,7 @@ class PostService
 			$params
 		);
 
-		foreach ($posts as &$post) {
-			$post['media'] = $this->mediaService->findByPostId(
-				(int) $post['id']
-			);
-
-			$post['code_block'] = $this->codeBlocks->find(
-				'ping',
-				(int) $post['id']
-			);
-
-			$this->enrichDogeTip($post);
-		}
-
-		unset($post);
-
-		return $posts;
+		return $this->enrichPosts($posts);
 	}
 
 	public function listPublishedInteractions(
@@ -900,22 +864,7 @@ class PostService
 			$params
 		);
 
-		foreach ($posts as &$post) {
-			$post['media'] = $this->mediaService->findByPostId(
-				(int) $post['id']
-			);
-
-			$post['code_block'] = $this->codeBlocks->find(
-				'ping',
-				(int) $post['id']
-			);
-
-			$this->enrichDogeTip($post);
-		}
-
-		unset($post);
-
-		return $posts;
+		return $this->enrichPosts($posts);
 	}
 
 	public function listPublishedByAuthor(
@@ -1095,22 +1044,7 @@ class PostService
 			$params
 		);
 
-		foreach ($posts as &$post) {
-			$post['media'] = $this->mediaService->findByPostId(
-				(int) $post['id']
-			);
-
-			$post['code_block'] = $this->codeBlocks->find(
-				'ping',
-				(int) $post['id']
-			);
-
-			$this->enrichDogeTip($post);
-		}
-
-		unset($post);
-
-		return $posts;
+		return $this->enrichPosts($posts);
 	}
 
 	public function countPublishedByAuthor(

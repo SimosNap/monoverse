@@ -646,7 +646,41 @@ class MediaService
 				'active',
 			]
 		);
-		
+
+		return $this->formatMedia($media);
+	}
+
+	public function findByPostIds(array $postIds): array
+	{
+		if ($postIds === []) {
+			return [];
+		}
+
+		$placeholders = implode(', ', array_fill(0, count($postIds), '?'));
+
+		$media = $this->database->fetchAll(
+			'
+			SELECT *
+			FROM community_post_media
+			WHERE post_id IN (' . $placeholders . ')
+			  AND status = ?
+			  AND deleted_at IS NULL
+			ORDER BY post_id ASC, sort_order ASC, id ASC
+			',
+			[...array_values($postIds), 'active']
+		);
+
+		$byPost = [];
+
+		foreach ($this->formatMedia($media) as $item) {
+			$byPost[(int) $item['post_id']][] = $item;
+		}
+
+		return $byPost;
+	}
+
+	private function formatMedia(array $media): array
+	{
 		foreach ($media as &$item) {
 		
 			$item['public_url'] = $this->getPublicUrl($item);

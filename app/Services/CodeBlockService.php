@@ -166,6 +166,33 @@ class CodeBlockService
             : null;
     }
 
+    public function findByContentIds(
+        string $contentType,
+        array $contentIds,
+        int $position = 0
+    ): array {
+        $contentType = $this->normalizeContentType($contentType);
+
+        if ($contentIds === []) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($contentIds), '?'));
+
+        $rows = $this->database->fetchAll(
+            '
+            SELECT *
+            FROM community_code_blocks
+            WHERE content_type = ?
+              AND content_id IN (' . $placeholders . ')
+              AND position = ?
+            ',
+            [$contentType, ...array_values($contentIds), $position]
+        );
+
+        return array_column($rows, null, 'content_id');
+    }
+
     public function delete(
         string $contentType,
         int $contentId,

@@ -329,7 +329,7 @@ return [
 
 			'enable' => [
 				'label' => 'Abilita mance Dogecoin',
-				'help' => 'Consente agli utenti di configurare un indirizzo Dogecoin per ricevere mance tramite MyDogeMask o il proprio account SimosNap. Monoverse non custodisce fondi né chiavi private.',
+				'help' => 'Consente agli utenti di configurare un indirizzo Dogecoin per ricevere mance tramite DogeDrop o il proprio account SimosNap. Monoverse non custodisce fondi né chiavi private.',
 			],
 
 			'profiles' => [

@@ -118,7 +118,7 @@
 
 			</div>
 
-			<div class="mv-form-group">
+			<div class="mv-form-group" hidden>
 
 				<label for="mv-doge-tip-amount">
 					<?= htmlspecialchars(
@@ -130,9 +130,9 @@
 
 				<input
 					id="mv-doge-tip-amount"
-					type="number"
-					min="0.00000001"
-					step="0.00000001"
+					type="text"
+					autocomplete="off"
+					aria-describedby="mv-doge-tip-status"
 					inputmode="decimal"
 					placeholder="10"
 				>
@@ -142,6 +142,7 @@
 			<div
 				id="mv-doge-tip-share-profile"
 				class="mv-doge-tip-share-context"
+				hidden
 			>
 
 				<label class="mv-doge-tip-share">
@@ -260,8 +261,23 @@
 
 			<button
 				type="button"
+				id="mv-doge-tip-connect"
+				class="mv-button mv-button-primary"
+				hidden
+			>
+				<?= htmlspecialchars(
+					$t('crypto.dogedrop.connect'),
+					ENT_QUOTES,
+					'UTF-8'
+				) ?>
+			</button>
+
+			<button
+				type="button"
 				id="mv-doge-tip-send"
 				class="mv-button mv-button-primary"
+				hidden
+				disabled
 			>
 				<?= htmlspecialchars(
 					$t('crypto.tip_modal.send'),

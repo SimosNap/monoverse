@@ -1,740 +1,316 @@
-const dogeTipI18n = window.MonoverseDogeTipI18n || {
-	cancel: 'Annulla',
-	close: 'Chiudi',
-	copy: 'Copia',
-	copied: 'Copiato',
+(function () {
+	'use strict';
 
-	errors: {
-		notificationFailed:
-			'Impossibile creare la notifica.',
-		pongInvalid:
-			'Dati del Pong della mancia non validi.',
-		pongFailed:
-			'Impossibile pubblicare il Pong.',
-		pingFailed:
-			'Impossibile pubblicare il Ping.',
-		addressUnavailable:
-			'Indirizzo Dogecoin non disponibile.',
-		invalidAmount:
-			'Inserisci un importo DOGE valido.',
-		myDogeUnavailable:
-			'MyDogeMask non è disponibile in questo browser.',
-		missingTxId:
-			'MyDogeMask non ha restituito un transaction ID.',
-		sendFailed:
-			'Invio non riuscito:',
-		unknown:
-			'errore sconosciuto'
-	},
+	const field = name => document.getElementById('mv-doge-tip-' + name);
+	const modal = field('modal');
+	const wallet = window.MonoverseDogeDrop;
+	const labels = window.MonoverseDogeTipI18n;
 
-	status: {
-		confirmTransaction:
-			'Conferma la transazione in MyDogeMask…',
-		sent:
-			'Mancia inviata.',
-		viewTransaction:
-			'Visualizza transazione',
-		pingShared:
-			'Condivisa anche in un Ping.',
-		pingFailed:
-			'La mancia è stata inviata, ma il Ping non è stato pubblicato.',
-		pongShared:
-			'Aggiunta anche in un Pong.',
-		pongFailed:
-			'La mancia è stata inviata, ma il Pong non è stato pubblicato.'
-	}
-};
-
-async function notifyDogeTip(
-	username,
-	amount,
-	txId
-) {
-	const response = await fetch(
-		'/doge-tip/notify',
-		{
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: {
-				'Content-Type':
-					'application/x-www-form-urlencoded;charset=UTF-8',
-				'X-Requested-With':
-					'XMLHttpRequest'
-			},
-			body: new URLSearchParams({
-				username: username,
-				amount: amount,
-				tx_id: txId
-			})
-		}
-	);
-
-	const data = await response.json();
-
-	if (
-		!response.ok
-		|| !data.ok
-	) {
-		throw new Error(
-			data.error
-				|| dogeTipI18n.errors.notificationFailed
-		);
+	if (!modal || !wallet || !labels) {
+		return;
 	}
 
-	return true;
-}
+	const {errors, status} = labels;
+	const amount = field('amount');
+	const amountGroup = amount.closest('.mv-form-group');
+	const fallback = field('fallback');
+	const fallbackAddress = field('fallback-address');
+	const qr = field('qr');
+	const copy = field('copy');
+	const connect = field('connect');
+	const send = field('send');
+	const profileGroup = field('share-profile');
+	const pongGroup = field('share-pong');
+	const share = field('share');
+	const pong = field('pong');
+	const messageGroup = field('pong-message-wrap');
+	const message = field('pong-message');
+	const notice = field('status');
+	const closeAction = modal.querySelector('.mv-doge-tip-footer-close');
+	let current = null;
+	let copyTimer;
 
-const dogeModal =
-	document.getElementById('mv-doge-tip-modal');
-
-const dogeTipButtons =
-	document.querySelectorAll('.js-doge-tip');
-
-let dogeTipButton = null;
-
-if (
-	dogeModal &&
-	dogeTipButtons.length > 0
-) {
-	const dogeAmount =
-		document.getElementById('mv-doge-tip-amount');
-
-	const dogeStatus =
-		document.getElementById('mv-doge-tip-status');
-
-	const dogeFallback =
-		document.getElementById('mv-doge-tip-fallback');
-
-	const dogeFallbackAddress =
-		document.getElementById('mv-doge-tip-fallback-address');
-
-	const dogeCopyButton =
-		document.getElementById('mv-doge-tip-copy');
-
-	const dogeQr =
-		document.getElementById('mv-doge-tip-qr');
-
-	const dogeSendButton =
-		document.getElementById('mv-doge-tip-send');
-
-	const dogeShareProfile =
-		document.getElementById(
-			'mv-doge-tip-share-profile'
-		);
-
-	const dogeSharePong =
-		document.getElementById(
-			'mv-doge-tip-share-pong'
-		);
-
-	const dogePongCheckbox =
-		document.getElementById(
-			'mv-doge-tip-pong'
-		);
-
-	const dogePongMessageWrap =
-		document.getElementById(
-			'mv-doge-tip-pong-message-wrap'
-		);
-
-	const dogePongMessage =
-		document.getElementById(
-			'mv-doge-tip-pong-message'
-		);
-
-	const closeDogeModal = () => {
-
-		dogeModal.hidden = true;
-
-		document.body.classList.remove(
-			'mv-modal-open'
-		);
-
-		if (dogeAmount) {
-			dogeAmount.value = '';
+	function close() {
+		if (modal.hidden) {
+			return;
 		}
 
-		const shareTip =
-			document.getElementById(
-				'mv-doge-tip-share'
-			);
+		modal.hidden = true;
+		document.body.classList.remove('mv-modal-open');
+		const trigger = current.trigger;
+		if (current.stage !== 'sending') {
+			current = null;
+		}
+		trigger.focus();
+	}
 
-		if (shareTip) {
-			shareTip.checked = false;
+	function clearOptions() {
+		amount.value = '';
+		share.checked = false;
+		pong.checked = false;
+		messageGroup.hidden = true;
+		message.value = '';
+	}
+
+	function lock(locked) {
+		for (const control of [amount, send, share, pong, message]) {
+			control.disabled = locked;
+		}
+	}
+
+	function showOptions(tip, state) {
+		const connected = state.connected === true && wallet.isAvailable();
+		tip.stage = connected ? 'ready' : 'manual';
+		tip.sender = connected ? state.address : '';
+		clearOptions();
+		lock(!connected);
+		send.hidden = !connected;
+		amountGroup.hidden = !connected;
+		profileGroup.hidden = !connected || tip.ping;
+		pongGroup.hidden = !connected || !tip.ping || !tip.uuid;
+		connect.hidden = connected || !wallet.canConnect();
+		connect.disabled = false;
+		fallback.hidden = connected;
+		if (!connected) {
+			qr.replaceChildren();
+			wallet.renderQr(qr, tip.address);
+		}
+	}
+
+	async function open(button) {
+		if (!modal.hidden) {
+			return;
 		}
 
-		if (dogeStatus) {
-			dogeStatus.textContent = '';
+		modal.hidden = false;
+		document.body.classList.add('mv-modal-open');
+		closeAction.focus();
+		if (current) {
+			current.trigger = button;
+			return;
 		}
 
-	};
-
-	const openDogeModal = async () => {
-
-		const address =
-			dogeTipButton?.dataset.dogeAddress
-				?? '';
-
-		const username =
-			dogeTipButton?.dataset.dogeUsername
-				?? '';
-
-		const context =
-			dogeTipButton?.dataset.dogeContext
-				?? 'profile';
-
-		const isPingContext =
-			context === 'ping';
-
-		if (dogeShareProfile) {
-			dogeShareProfile.hidden =
-				isPingContext;
+		const data = button.dataset;
+		const tip = {
+			trigger: button,
+			username: (data.dogeUsername || '').trim(),
+			address: (data.dogeAddress || '').trim(),
+			ping: data.dogeContext === 'ping',
+			uuid: (data.dogePostUuid || '').trim(),
+			stage: 'opening'
+		};
+		current = tip;
+		clearOptions();
+		lock(true);
+		clearTimeout(copyTimer);
+		copy.textContent = labels.copy;
+		notice.textContent = '';
+		closeAction.textContent = labels.cancel;
+		field('recipient').textContent = tip.username;
+		fallbackAddress.textContent = '';
+		qr.replaceChildren();
+		for (const section of [connect, send, amountGroup, profileGroup, pongGroup, fallback]) {
+			section.hidden = true;
 		}
 
-		if (dogeSharePong) {
-			dogeSharePong.hidden =
-				!isPingContext;
+		if (!tip.username || !wallet.isValidAddress(tip.address)) {
+			tip.stage = 'invalid';
+			notice.textContent = errors.addressUnavailable;
+			closeAction.textContent = labels.close;
+			return;
 		}
 
-		if (dogePongCheckbox) {
-			dogePongCheckbox.checked = false;
+		fallbackAddress.textContent = tip.address;
+		const state = wallet.isAvailable()
+			? await wallet.refresh().catch(() => ({connected: false}))
+			: {connected: false};
+		if (current !== tip) {
+			return;
 		}
 
-		if (dogePongMessageWrap) {
-			dogePongMessageWrap.hidden = true;
+		showOptions(tip, state);
+		if (document.activeElement === closeAction) {
+			(tip.stage === 'ready' ? amount : connect.hidden ? copy : connect).focus();
+		}
+	}
+
+	connect.addEventListener('click', async () => {
+		const tip = current;
+		if (tip?.stage !== 'manual' || connect.hidden) {
+			return;
 		}
 
-		if (dogePongMessage) {
-			dogePongMessage.value = '';
-		}
-
-		const recipient =
-			document.getElementById(
-				'mv-doge-tip-recipient'
-			);
-
-		if (recipient) {
-			recipient.textContent = username;
-		}
-
-		if (dogeFallbackAddress) {
-			dogeFallbackAddress.textContent = address;
-		}
-
-		dogeModal.hidden = false;
-
-		dogeModal
-			.querySelectorAll('.mv-doge-tip-footer-close')
-			.forEach(button => {
-				button.textContent =
-					dogeTipI18n.cancel;
-			});
-
-		document.body.classList.add(
-			'mv-modal-open'
-		);
-
-		let myDogeConnected = false;
-
-		if (
-			window.MonoverseMyDoge
-			&& window.MonoverseMyDoge.isAvailable()
-		) {
-			const state =
-				await window.MonoverseMyDoge.refresh();
-
-			myDogeConnected =
-				state.connected === true;
-		}
-
-		if (dogeFallback) {
-			dogeFallback.hidden = myDogeConnected;
-		}
-
-		if (
-			!myDogeConnected
-			&& dogeQr
-			&& dogeFallbackAddress
-			&& window.MonoverseMyDoge
-		) {
-			window.MonoverseMyDoge.renderQr(
-				dogeQr,
-				dogeFallbackAddress.textContent.trim()
-			);
-		}
-
-		if (dogeAmount) {
-			dogeAmount.closest('.mv-form-group').hidden =
-				!myDogeConnected;
-		}
-
-		if (dogeSendButton) {
-			dogeSendButton.hidden =
-				!myDogeConnected;
-		}
-
-		if (dogeAmount) {
-			dogeAmount.focus();
-		}
-
-	};
-
-	dogeTipButtons.forEach(button => {
-
-		button.addEventListener(
-			'click',
-			() => {
-				dogeTipButton = button;
-				openDogeModal();
+		tip.stage = 'connecting';
+		connect.disabled = true;
+		notice.textContent = '';
+		try {
+			const state = await wallet.connect();
+			if (current !== tip) {
+				return;
 			}
-		);
-
+			if (!state.connected) {
+				throw new Error(errors.connectionNotAuthorized);
+			}
+			showOptions(tip, state);
+			amount.focus();
+			await wallet.syncNavStatus().catch(() => {});
+		} catch {
+			if (current === tip && tip.stage === 'connecting') {
+				tip.stage = 'manual';
+				connect.disabled = false;
+				notice.textContent = errors.connectionNotAuthorized;
+			}
+		}
 	});
 
-	dogeModal
-		.querySelectorAll('.mv-doge-tip-close')
-		.forEach(button => {
+	window.addEventListener('monoverse:dogedrop-change', () => {
+		const tip = current;
+		if (tip?.stage !== 'ready' && tip?.stage !== 'manual') {
+			return;
+		}
 
-			button.addEventListener(
-				'click',
-				closeDogeModal
-			);
+		const state = wallet.getState();
+		if (tip.stage === 'ready' && state.connected && tip.sender === state.address) {
+			return;
+		}
 
+		notice.textContent = '';
+		showOptions(tip, state);
+	});
+
+	async function post(url, params) {
+		const response = await fetch(url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {'X-Requested-With': 'XMLHttpRequest'},
+			body: new URLSearchParams(params)
 		});
-
-	const dogeBackdrop =
-		dogeModal.querySelector(
-			'.mv-modal-backdrop'
-		);
-
-	if (dogeBackdrop) {
-
-		dogeBackdrop.addEventListener(
-			'click',
-			closeDogeModal
-		);
-
+		if (!response.ok || !(await response.json()).ok) {
+			throw new Error();
+		}
 	}
 
-	if (
-		dogeCopyButton
-		&& dogeFallbackAddress
-	) {
-
-		dogeCopyButton.addEventListener(
-			'click',
-			async () => {
-
-				const address =
-					dogeFallbackAddress.textContent.trim();
-
-				if (address === '') {
-					return;
-				}
-
-				try {
-
-					await navigator.clipboard.writeText(
-						address
-					);
-
-					dogeCopyButton.textContent =
-						dogeTipI18n.copied;
-
-					setTimeout(
-						() => {
-							dogeCopyButton.textContent =
-								dogeTipI18n.copy;
-						},
-						1500
-					);
-
-				} catch (error) {
-
-					console.error(
-						'Dogecoin address copy error:',
-						error
-					);
-
-				}
-
-			}
-		);
-
+	async function publish(tip, url, params, success, failure) {
+		let text = success;
+		try {
+			await post(url, params);
+		} catch {
+			text = failure;
+		}
+		if (text && current === tip) {
+			notice.append(' · ' + text);
+		}
 	}
 
-	if (dogePongCheckbox) {
-
-		dogePongCheckbox.addEventListener(
-			'change',
-			() => {
-
-				if (dogePongMessageWrap) {
-					dogePongMessageWrap.hidden =
-						!dogePongCheckbox.checked;
-				}
-
-				if (
-					dogePongCheckbox.checked
-					&& dogePongMessage
-				) {
-					dogePongMessage.focus();
-				}
-
-			}
-		);
-
-	}
-
-	async function createDogeTipPong(
-		postUuid,
-		username,
-		amount,
-		message
-	) {
-		postUuid = String(postUuid ?? '').trim();
-		username = String(username ?? '').trim();
-		amount = String(amount ?? '').trim();
-		message = String(message ?? '').trim();
-
-		if (
-			postUuid === ''
-			|| username === ''
-			|| amount === ''
-		) {
-			throw new Error(
-				dogeTipI18n.errors.pongInvalid
-			);
+	send.addEventListener('click', async () => {
+		const tip = current;
+		if (tip?.stage !== 'ready' || send.disabled || modal.hidden) {
+			return;
 		}
 
-		const response = await fetch(
-			'/ping/'
-				+ encodeURIComponent(postUuid)
-				+ '/doge-tip-comment',
-			{
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: {
-					'Content-Type':
-						'application/x-www-form-urlencoded;charset=UTF-8',
-					'X-Requested-With':
-						'XMLHttpRequest'
-				},
-				body: new URLSearchParams({
-					username: username,
-					amount: amount,
-					message: message
-				})
-			}
-		);
-
-		const data = await response.json();
-
-		if (
-			!response.ok
-			|| !data.ok
-		) {
-			throw new Error(
-				data.error
-					|| dogeTipI18n.errors.pongFailed
-			);
+		const value = amount.value.trim().replace(',', '.');
+		if (!/^\d+(?:\.\d{1,8})?$/.test(value) || !/[1-9]/.test(value)) {
+			notice.textContent = errors.invalidAmount;
+			amount.focus();
+			return;
 		}
 
-		return true;
-	}
-
-	if (dogeSendButton) {
-
-		dogeSendButton.addEventListener(
-			'click',
-			async () => {
-
-				const address =
-					dogeTipButton.dataset.dogeAddress
-						?? '';
-
-				const username =
-					dogeTipButton.dataset.dogeUsername
-						?? '';
-
-				const context =
-					dogeTipButton.dataset.dogeContext
-						?? 'profile';
-
-				const postUuid =
-					dogeTipButton.dataset.dogePostUuid
-						?? '';
-
-				const amount = dogeAmount
-					? dogeAmount.value
-						.trim()
-						.replace(',', '.')
-					: '';
-
-				const shareTip =
-					document.getElementById(
-						'mv-doge-tip-share'
-					);
-
-				if (address === '') {
-
-					if (dogeStatus) {
-						dogeStatus.textContent =
-							dogeTipI18n.errors.addressUnavailable;
-					}
-
-					return;
-				}
-
-				if (
-					amount === ''
-					|| Number(amount) <= 0
-				) {
-
-					if (dogeStatus) {
-						dogeStatus.textContent =
-							dogeTipI18n.errors.invalidAmount;
-					}
-
-					return;
-				}
-
-				if (
-					!window.MonoverseMyDoge
-					|| !window.MonoverseMyDoge.isAvailable()
-				) {
-
-					if (dogeStatus) {
-						dogeStatus.textContent =
-							dogeTipI18n.errors.myDogeUnavailable;
-					}
-
-					return;
-				}
-
-				dogeSendButton.disabled = true;
-
-				if (dogeStatus) {
-					dogeStatus.textContent =
-						dogeTipI18n.status.confirmTransaction;
-				}
-
-				try {
-
-					const result =
-						await window.MonoverseMyDoge.sendTip(
-							address,
-							amount
-						);
-
-					if (
-						!result
-						|| !result.txId
-					) {
-						throw new Error(
-							dogeTipI18n.errors.missingTxId
-						);
-					}
-
-					try {
-
-						await notifyDogeTip(
-							username,
-							amount,
-							result.txId
-						);
-
-					} catch (error) {
-
-						console.error(
-							'Dogecoin tip notification error:',
-							error
-						);
-
-					}
-
-					let pingShared = false;
-					let pingShareFailed = false;
-
-					let pongShared = false;
-					let pongShareFailed = false;
-
-					if (
-						context === 'ping'
-						&& dogePongCheckbox
-						&& dogePongCheckbox.checked
-						&& postUuid !== ''
-					) {
-
-						try {
-
-							await createDogeTipPong(
-								postUuid,
-								username,
-								amount,
-								dogePongMessage
-									? dogePongMessage.value
-									: ''
-							);
-
-							pongShared = true;
-
-						} catch (error) {
-
-							pongShareFailed = true;
-
-							console.error(
-								'Dogecoin tip Pong share error:',
-								error
-							);
-
-						}
-
-					}
-
-					if (
-						shareTip
-						&& shareTip.checked
-						&& username !== ''
-					) {
-
-						try {
-
-							const response = await fetch(
-								'/ping/doge-tip',
-								{
-									method: 'POST',
-									credentials: 'same-origin',
-									headers: {
-										'Content-Type':
-											'application/x-www-form-urlencoded;charset=UTF-8',
-										'X-Requested-With':
-											'XMLHttpRequest'
-									},
-									body: new URLSearchParams({
-										username: username,
-										amount: amount
-									})
-								}
-							);
-
-							const data =
-								await response.json();
-
-							if (
-								!response.ok
-								|| !data.ok
-							) {
-								throw new Error(
-									data.error
-										|| dogeTipI18n.errors.pingFailed
-								);
-							}
-
-							pingShared = true;
-
-						} catch (error) {
-
-							pingShareFailed = true;
-
-							console.error(
-								'Dogecoin tip Ping share error:',
-								error
-							);
-
-						}
-
-					}
-
-					if (
-						window.MonoverseMyDoge
-						&& typeof window.MonoverseMyDoge.syncNavStatus
-							=== 'function'
-					) {
-						await window.MonoverseMyDoge.syncNavStatus();
-					}
-
-					if (dogeStatus) {
-
-						dogeStatus.innerHTML =
-							dogeTipI18n.status.sent
-							+ ' '
-							+ '<a href="https://dogechain.info/tx/'
-							+ encodeURIComponent(result.txId)
-							+ '" target="_blank" rel="noopener noreferrer">'
-							+ dogeTipI18n.status.viewTransaction
-							+ '</a>'
-							+ (
-								pingShared
-									? ' · ' + dogeTipI18n.status.pingShared
-									: ''
-							)
-							+ (
-								pingShareFailed
-									? ' · ' + dogeTipI18n.status.pingFailed
-									: ''
-							)
-							+ (
-								pongShared
-									? ' · ' + dogeTipI18n.status.pongShared
-									: ''
-							)
-							+ (
-								pongShareFailed
-									? ' · ' + dogeTipI18n.status.pongFailed
-									: ''
-							);
-
-					}
-
-					dogeSendButton.hidden = true;
-
-					dogeModal
-						.querySelectorAll('.mv-doge-tip-footer-close')
-						.forEach(button => {
-							button.textContent =
-								dogeTipI18n.close;
-						});
-
-				} catch (error) {
-
-					console.error(
-						'MyDogeMask transaction error:',
-						error
-					);
-
-					if (dogeStatus) {
-						dogeStatus.textContent =
-							dogeTipI18n.errors.sendFailed
-							+ ' '
-							+ (
-								error?.message
-									?? dogeTipI18n.errors.unknown
-							);
-					}
-
-				} finally {
-
-					dogeSendButton.disabled = false;
-
-				}
-
+		const state = wallet.getState();
+		if (!wallet.isAvailable() || !state.connected || tip.sender !== state.address) {
+			showOptions(tip, state);
+			if (tip.stage === 'manual') {
+				notice.textContent = errors.dogeDropUnavailable;
 			}
-		);
-
-	}
-
-	document.addEventListener(
-		'keydown',
-		event => {
-
-			if (
-				event.key === 'Escape'
-				&& !dogeModal.hidden
-			) {
-				closeDogeModal();
-			}
-
+			return;
 		}
-	);
-}
+
+		const params = {username: tip.username, amount: value};
+		const sharePing = !tip.ping && share.checked;
+		const sharePong = tip.ping && tip.uuid && pong.checked;
+		const comment = message.value.trim();
+		tip.stage = 'sending';
+		lock(true);
+		closeAction.focus();
+		closeAction.textContent = labels.close;
+		notice.textContent = status.confirmTransaction;
+
+		let txId;
+		try {
+			const result = await wallet.sendTip(tip.address, value);
+			txId = result?.txId;
+			if (typeof txId !== 'string' || !/^[0-9a-f]{64}$/i.test(txId)) {
+				throw new Error(errors.missingTxId);
+			}
+		} catch {
+			tip.stage = 'unconfirmed';
+			send.hidden = true;
+			notice.textContent = errors.checkWallet;
+			return;
+		}
+
+		tip.stage = 'sent';
+		send.hidden = true;
+		const link = document.createElement('a');
+		link.href = 'https://dogechain.info/tx/' + txId;
+		link.target = '_blank';
+		link.rel = 'noopener noreferrer';
+		link.textContent = status.viewTransaction;
+		notice.replaceChildren(status.sent + ' ', link);
+
+		publish(tip, '/doge-tip/notify', {...params, tx_id: txId}, '', errors.notificationFailed);
+		if (sharePing) {
+			publish(tip, '/ping/doge-tip', params, status.pingShared, status.pingFailed);
+		}
+		if (sharePong) {
+			publish(tip, '/ping/' + encodeURIComponent(tip.uuid) + '/doge-tip-comment',
+				{...params, message: comment}, status.pongShared, status.pongFailed);
+		}
+
+		await wallet.syncNavStatus().catch(() => {});
+	});
+
+	copy.addEventListener('click', async () => {
+		const tip = current;
+		if (tip?.stage !== 'manual') {
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(tip.address);
+			if (current !== tip) {
+				return;
+			}
+
+			copy.textContent = labels.copied;
+			clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => { copy.textContent = labels.copy; }, 1500);
+		} catch {
+			if (current === tip) {
+				window.getSelection()?.selectAllChildren(fallbackAddress);
+			}
+		}
+	});
+
+	pong.addEventListener('change', () => {
+		messageGroup.hidden = !pong.checked;
+		if (pong.checked) {
+			message.focus();
+		}
+	});
+
+	document.addEventListener('click', event => {
+		const button = event.target.closest('button.js-doge-tip');
+		if (button) {
+			open(button);
+		}
+	});
+
+	modal.querySelectorAll('.mv-doge-tip-close, .mv-modal-backdrop').forEach(button => {
+		button.addEventListener('click', close);
+	});
+
+	document.addEventListener('keydown', event => {
+		if (event.key === 'Escape' && !modal.hidden && modal.contains(document.activeElement)) {
+			close();
+		}
+	});
+})();

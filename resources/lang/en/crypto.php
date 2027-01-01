@@ -3,17 +3,18 @@
 declare(strict_types=1);
 
 return [
-	'mydoge' => [
+	'dogedrop' => [
 		'wallet_not_connected' => 'Wallet not connected',
 		'not_connected' => 'Not connected',
 		'balance' => 'Balance',
-		'your_doge_address' => 'Your DOGE address',
+		'your_doge_address' => 'Saved address for tips',
 		'copy' => 'Copy',
-		'fallback_help' => 'MyDogeMask is not available in this browser. You can use this address with another Dogecoin wallet.',
-		'connect' => 'Connect MyDogeMask',
-		'unavailable' => 'MyDogeMask unavailable',
+		'fallback_help' => 'Your connected wallet may use a different address from the one saved for tips.',
+		'open' => 'Open DogeDrop',
+		'connect' => 'Connect DogeDrop',
+		'unavailable' => 'DogeDrop unavailable',
 		'connected' => 'Connected',
-		'disconnect' => 'Disconnect MyDogeMask',
+		'disconnect' => 'Disconnect DogeDrop',
 		'copied' => 'Copied',
 		'wallet_connected' => 'Wallet connected',
 	],
@@ -27,7 +28,7 @@ return [
 			'address_label' => 'Dogecoin address',
 			'qr_label' => 'Dogecoin address QR code',
 			'copy' => 'Copy',
-			'help' => 'MyDogeMask is not available in this browser. You can use this address with another Dogecoin wallet.',
+			'help' => 'You can use this address or QR code with another Dogecoin wallet.',
 		],
 
 		'amount' => [
@@ -62,15 +63,17 @@ return [
 			'ping_failed' => 'Unable to publish the Ping.',
 			'address_unavailable' => 'Dogecoin address unavailable.',
 			'invalid_amount' => 'Enter a valid DOGE amount.',
-			'mydoge_unavailable' => 'MyDogeMask is not available in this browser.',
-			'missing_txid' => 'MyDogeMask did not return a transaction ID.',
+			'dogedrop_unavailable' => 'DogeDrop is unavailable. You can use the address or QR code.',
+			'missing_txid' => 'DogeDrop did not return a valid transaction ID.',
 			'send_failed' => 'Send failed:',
 			'unknown' => 'unknown error',
-			'connection_not_authorized' => 'Connection to MyDogeMask was not authorized.',
+			'disconnect_failed' => 'Could not disconnect DogeDrop.',
+			'check_wallet' => 'Transaction not confirmed. Check your DogeDrop history before trying again.',
+			'connection_not_authorized' => 'Connection to DogeDrop was not authorized.',
 		],
 
 		'status' => [
-			'confirm_transaction' => 'Confirm the transaction in MyDogeMask…',
+			'confirm_transaction' => 'Confirm the transaction in DogeDrop…',
 			'sent' => 'Tip sent.',
 			'view_transaction' => 'View transaction',
 			'ping_shared' => 'Also shared in a Ping.',

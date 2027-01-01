@@ -39,9 +39,9 @@
 	padding: 0 13px;
 
 	border: 1px solid var(--mv-border);
-	border-radius: 9px;
+	border-radius: var(--mv-radius, 6px);
 
-	background: #fff;
+	background: var(--mv-surface);
 	color: var(--mv-text);
 
 	font: inherit;
@@ -74,9 +74,9 @@
 	padding: 13px 14px;
 
 	border: 1px solid var(--mv-border);
-	border-radius: 10px;
+	border-radius: var(--mv-radius, 6px);
 
-	background: #f8f9fa;
+	background: var(--mv-soft, var(--mv-bg));
 
 	cursor: pointer;
 
@@ -88,7 +88,7 @@
 .mv-doge-tip-share:hover {
 	border-color: #c9d1d9;
 
-	background: #f5f7f8;
+	background: var(--mv-tint, var(--mv-bg));
 }
 
 .mv-doge-tip-share:has(input:checked) {
@@ -140,9 +140,9 @@
 	padding: 14px;
 
 	border: 1px solid var(--mv-border);
-	border-radius: 10px;
+	border-radius: var(--mv-radius, 6px);
 
-	background: #fbfcfc;
+	background: var(--mv-soft, var(--mv-bg));
 }
 
 #mv-doge-tip-pong-message-wrap[hidden] {
@@ -167,10 +167,10 @@
 
 	padding: 11px 12px;
 
-	border: 1px solid #d7dde3;
-	border-radius: 9px;
+	border: 1px solid var(--mv-border);
+	border-radius: var(--mv-radius, 6px);
 
-	background: #fff;
+	background: var(--mv-surface);
 	color: var(--mv-text);
 
 	font: inherit;
@@ -185,7 +185,7 @@
 }
 
 #mv-doge-tip-pong-message::placeholder {
-	color: #9aa4af;
+	color: var(--mv-muted);
 }
 
 #mv-doge-tip-pong-message:focus {
@@ -198,7 +198,7 @@
 }
 
 /* =========================================================
-   Fallback senza MyDogeMask
+   Indirizzo e codice QR
    ========================================================= */
 
 .mv-doge-tip-fallback {
@@ -209,7 +209,7 @@
 	padding: 14px;
 
 	border: 1px solid var(--mv-border);
-	border-radius: 10px;
+	border-radius: var(--mv-radius, 6px);
 
 	background: var(--mv-bg);
 }
@@ -244,7 +244,7 @@
 	padding: 10px;
 
 	border: 1px solid var(--mv-border);
-	border-radius: 10px;
+	border-radius: var(--mv-radius, 6px);
 
 	background: #fff;
 }
@@ -274,16 +274,16 @@
 	padding: 8px 10px;
 
 	border: 1px solid var(--mv-border);
-	border-radius: 8px;
+	border-radius: var(--mv-radius, 6px);
 
-	background: #fff;
+	background: var(--mv-surface);
 	color: var(--mv-text);
 
 	font-size: 11px;
 	line-height: 1.4;
 
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
+	white-space: normal;
 }
 
 .mv-doge-tip-copy {
@@ -294,9 +294,9 @@
 	padding: 0 10px;
 
 	border: 1px solid var(--mv-border);
-	border-radius: 8px;
+	border-radius: var(--mv-radius, 6px);
 
-	background: #fff;
+	background: var(--mv-surface);
 	color: var(--mv-text);
 
 	font-size: 11px;
@@ -333,10 +333,10 @@
 	margin: 0;
 	padding: 0 13px;
 
-	border: 1px solid #d4dae0;
-	border-radius: 8px;
+	border: 1px solid var(--mv-border);
+	border-radius: var(--mv-radius, 6px);
 
-	background: #fff;
+	background: var(--mv-surface);
 	color: var(--mv-text);
 
 	font-size: 12px;
@@ -352,7 +352,7 @@
 #mv-doge-tip-modal .mv-modal-footer .mv-button:hover {
 	border-color: #bcc6cf;
 
-	background: #f5f7f8;
+	background: var(--mv-tint, var(--mv-bg));
 	color: var(--mv-text);
 
 	box-shadow: none;
@@ -362,14 +362,14 @@
 #mv-doge-tip-send {
 	border-color: #c6ced6;
 
-	background: #f3f5f6;
+	background: var(--mv-soft, var(--mv-bg));
 	color: var(--mv-text);
 }
 
 #mv-doge-tip-send:hover {
 	border-color: #aeb9c3;
 
-	background: #e9edef;
+	background: var(--mv-tint, var(--mv-bg));
 	color: var(--mv-text);
 }
 
@@ -410,4 +410,63 @@
 		width: 100%;
 	}
 
+}
+
+#mv-doge-tip-modal[hidden],
+#mv-doge-tip-modal [hidden],
+#mv-mydoge-nav [hidden],
+#mv-doge-tips-form [hidden] {
+	display: none !important;
+}
+
+#mv-doge-tip-modal .mv-modal-dialog {
+	max-height: calc(100vh - 2rem);
+	max-height: calc(100dvh - 2rem);
+	margin: auto;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	background: var(--mv-surface);
+	color: var(--mv-text);
+}
+
+#mv-doge-tip-modal .mv-modal-footer,
+#mv-mydoge-nav .mv-mydoge-dropdown-balance {
+	flex-wrap: wrap;
+}
+
+#mv-mydoge-dropdown .mv-mydoge-dropdown-action,
+#mv-mydoge-dropdown .mv-mydoge-dropdown-address,
+#mv-mydoge-dropdown .mv-mydoge-copy-address {
+	border-color: var(--mv-border);
+	border-radius: var(--mv-radius, 6px);
+	background: var(--mv-surface);
+	color: var(--mv-text);
+}
+
+#mv-mydoge-dropdown .mv-mydoge-dropdown-action:hover,
+#mv-mydoge-dropdown .mv-mydoge-copy-address:hover {
+	background: var(--mv-tint);
+	color: var(--mv-link);
+}
+
+#mv-mydoge-address,
+#mv-mydoge-fallback-address,
+#mv-mydoge-balance,
+#mv-doge-wallet-status,
+#mv-doge-tip-recipient {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+#mv-doge-tip-modal button:disabled,
+#mv-mydoge-nav button:disabled {
+	opacity: .6;
+	cursor: default;
+}
+
+@media (max-width: 600px) {
+	#mv-doge-tip-amount,
+	#mv-doge-tip-pong-message {
+		font-size: 1rem;
+	}
 }

@@ -79,15 +79,15 @@
 
 			dogeConnecting:
 				data.i18nDogeConnecting
-					|| 'Connessione a MyDogeMask in corso…',
+					|| 'Connessione a DogeDrop in corso…',
 
 			dogeConnectedAddress:
 				data.i18nDogeConnectedAddress
-					|| 'MyDogeMask collegato. Indirizzo: :address',
+					|| 'Indirizzo selezionato: :address. Salva la preferenza per usarlo.',
 
 			dogeConnectFailed:
 				data.i18nDogeConnectFailed
-					|| 'Impossibile collegare MyDogeMask.',
+					|| 'Impossibile collegare DogeDrop.',
 
 			dogeUseSimosnapAddress:
 				data.i18nDogeUseSimosnapAddress
@@ -95,325 +95,164 @@
 
 			dogeWalletConnectedAddress:
 				data.i18nDogeWalletConnectedAddress
-					|| 'MyDogeMask connesso. Indirizzo: :address',
+					|| 'DogeDrop connesso. Indirizzo: :address',
 
 			dogeConfiguredAddress:
 				data.i18nDogeConfiguredAddress
-					|| 'Indirizzo MyDogeMask configurato: :address',
+					|| 'Indirizzo salvato: :address',
 
 			dogeWalletDetected:
 				data.i18nDogeWalletDetected
-					|| 'MyDogeMask rilevato. Collega il wallet per usare il suo indirizzo.',
+					|| 'Usa DogeDrop per selezionare un indirizzo di ricezione.',
 
 			dogeUnavailable:
 				data.i18nDogeUnavailable
-					|| 'MyDogeMask non è disponibile in questo browser.',
+					|| 'DogeDrop non è disponibile in questo browser.',
 
 			dogeNotAuthorized:
 				data.i18nDogeNotAuthorized
-					|| 'Connessione a MyDogeMask non autorizzata.'
+					|| 'Connessione a DogeDrop non autorizzata.'
 		};
 
-		function translate(template, replacements) {
-			let value = String(template || '');
+		function initDogePreferences() {
+			const panel = document.getElementById('mv-doge-tips-form');
+			const address = document.getElementById('doge_tip_address');
+			const connect = document.getElementById('mv-doge-connect');
+			const save = document.getElementById('mv-doge-save');
+			const status = document.getElementById('mv-doge-wallet-status');
+			const simosnap = document.getElementById('mv-doge-simosnap-status');
 
-			Object.entries(replacements || {}).forEach(
-				function (entry) {
-					const key = entry[0];
-					const replacement = entry[1];
+			if (!panel || !address || !connect || !save || !status) {
+				return;
+			}
 
-					value = value.split(
-						':' + key
-					).join(
-						String(replacement ?? '')
-					);
+			const savedAddress = address.value.trim();
+			let stagedAddress = '';
+			let revision = 0;
+			let pending = false;
+
+			function source() {
+				return panel.querySelector('input[name="doge_tip_source"]:checked')?.value;
+			}
+
+			function showStatus(message, type) {
+				status.textContent = message;
+				status.classList.remove('is-success', 'is-error', 'is-info');
+
+				if (type) {
+					status.classList.add('is-' + type);
 				}
-			);
-
-			return value;
-		}
-
-		/*
-		 * Crypto Tips — MyDogeMask
-		 */
-
-		function dogeTipsForm() {
-			return document.getElementById(
-				'mv-doge-tips-form'
-			);
-		}
-
-		function setDogeStatus(message, type) {
-			const statusBox = document.getElementById(
-				'mv-doge-wallet-status'
-			);
-
-			if (!statusBox) {
-				return;
 			}
 
-			statusBox.textContent = message || '';
+			function sync() {
+				const selected = source();
+				const useWallet = selected === 'mydogemask';
+				const wallet = window.MonoverseDogeDrop;
+				const state = wallet?.getState();
+				const active = state?.connected ? state.address : '';
+				const chosen = stagedAddress || savedAddress;
+				const canConnect = Boolean(wallet?.canConnect());
 
-			statusBox.classList.remove(
-				'is-success',
-				'is-error',
-				'is-info'
-			);
+				address.value = chosen;
+				address.disabled = !useWallet;
+				save.disabled = selected !== 'simosnap' && (!useWallet || !chosen || pending);
+				connect.hidden = !useWallet || !canConnect || Boolean(active && active === chosen);
+				connect.disabled = pending || Boolean(state?.connecting);
 
-			if (type) {
-				statusBox.classList.add('is-' + type);
-			}
-		}
+				if (simosnap) {
+					simosnap.hidden = selected !== 'simosnap';
+				}
 
-		async function connectDogeWallet() {
-			if (!window.MonoverseMyDoge) {
-				setDogeStatus(
-					i18n.dogeUnavailable,
-					'error'
-				);
-				return;
-			}
-
-			setDogeStatus(
-				i18n.dogeConnecting,
-				'info'
-			);
-
-			try {
-				const state =
-					await window.MonoverseMyDoge.connect();
-
-				if (
-					!state.connected
-					|| !state.address
-				) {
-					setDogeStatus(
-						i18n.dogeNotAuthorized,
-						'error'
-					);
+				if (!useWallet) {
+					const showHint = selected === 'simosnap' && !simosnap;
+					showStatus(showHint ? i18n.dogeUseSimosnapAddress : '', showHint ? 'info' : '');
 					return;
 				}
 
-				const addressField = document.getElementById(
-					'doge_tip_address'
-				);
-
-				if (addressField) {
-					addressField.value = state.address;
+				if (pending) {
+					showStatus(i18n.dogeConnecting, 'info');
+					return;
 				}
 
-				const myDogeRadio = document.querySelector(
-					'input[name="doge_tip_source"][value="mydogemask"]'
-				);
+				const messages = [];
 
-				if (myDogeRadio) {
-					myDogeRadio.checked = true;
+				if (chosen) {
+					const template = chosen === savedAddress
+						? i18n.dogeConfiguredAddress
+						: i18n.dogeConnectedAddress;
+
+					messages.push(template.replace(':address', () => chosen));
 				}
 
-				setDogeStatus(
-					translate(
-						i18n.dogeConnectedAddress,
-						{
-							address: state.address
-						}
-					),
-					'success'
-				);
-
-				syncDogeSource();
-			} catch (error) {
-				console.error(
-					'MyDogeMask connection error:',
-					error
-				);
-
-				setDogeStatus(
-					error?.message
-						|| i18n.dogeConnectFailed,
-					'error'
-				);
-			}
-		}
-
-		async function checkDogeWalletConnection() {
-			if (!window.MonoverseMyDoge) {
-				return;
-			}
-
-			let state =
-				await window.MonoverseMyDoge.refresh();
-
-			if (
-				!state.available
-				|| !state.connected
-			) {
-				await new Promise(function (resolve) {
-					window.setTimeout(resolve, 600);
-				});
-
-				state =
-					await window.MonoverseMyDoge.refresh();
-			}
-
-			if (
-				!state.connected
-				|| !state.address
-			) {
-				return;
-			}
-
-			const addressField = document.getElementById(
-				'doge_tip_address'
-			);
-
-			if (addressField) {
-				addressField.value = state.address;
-			}
-		}
-
-		function syncDogeSource() {
-			const dogeForm = dogeTipsForm();
-
-			if (!dogeForm) {
-				return;
-			}
-
-			const selected = dogeForm.querySelector(
-				'input[name="doge_tip_source"]:checked'
-			);
-
-			const source = selected
-				? selected.value
-				: '';
-
-			const connectButton = document.getElementById(
-				'mv-doge-connect'
-			);
-
-			const addressField = document.getElementById(
-				'doge_tip_address'
-			);
-
-			const myDogeState = window.MonoverseMyDoge
-				? window.MonoverseMyDoge.getState()
-				: {
-					available: false,
-					connected: false,
-					address: ''
-				};
-
-			if (connectButton) {
-				connectButton.hidden =
-					source !== 'mydogemask'
-						|| myDogeState.connected;
-			}
-
-			if (source === 'simosnap') {
-				setDogeStatus(
-					i18n.dogeUseSimosnapAddress,
-					'info'
-				);
-				return;
-			}
-
-			if (
-				source === 'mydogemask'
-				&& myDogeState.connected
-				&& myDogeState.address
-			) {
-				if (addressField) {
-					addressField.value =
-						myDogeState.address;
+				if (active && active !== chosen) {
+					messages.push(i18n.dogeWalletConnectedAddress.replace(':address', () => active));
 				}
 
-				setDogeStatus(
-					translate(
-						i18n.dogeWalletConnectedAddress,
-						{
-							address:
-								myDogeState.address
-						}
-					),
-					'success'
-				);
-
-				return;
-			}
-
-			if (
-				source === 'mydogemask'
-				&& addressField
-				&& addressField.value.trim() !== ''
-			) {
-				setDogeStatus(
-					translate(
-						i18n.dogeConfiguredAddress,
-						{
-							address:
-								addressField.value.trim()
-						}
-					),
-					'success'
-				);
-				return;
-			}
-
-			if (source === 'mydogemask') {
-				if (
-					window.MonoverseMyDoge
-					&& window.MonoverseMyDoge.isAvailable()
-				) {
-					setDogeStatus(
-						i18n.dogeWalletDetected,
-						'info'
-					);
+				if (messages.length) {
+					showStatus(messages.join(' '), chosen ? 'success' : 'info');
+				} else if (canConnect) {
+					showStatus(i18n.dogeWalletDetected, 'info');
 				} else {
-					setDogeStatus(
-						i18n.dogeUnavailable,
-						'error'
-					);
-				}
-
-				return;
-			}
-
-			setDogeStatus('', null);
-		}
-
-		document.addEventListener(
-			'change',
-			function (event) {
-				if (
-					event.target
-					&& event.target.matches(
-						'input[name="doge_tip_source"]'
-					)
-				) {
-					syncDogeSource();
+					showStatus(i18n.dogeUnavailable, 'error');
 				}
 			}
-		);
 
-		document.addEventListener(
-			'click',
-			async function (event) {
-				const connectButton = event.target.closest(
-					'#mv-doge-connect'
-				);
+			panel.addEventListener('change', function (event) {
+				if (event.target.name === 'doge_tip_source') {
+					revision++;
+					stagedAddress = '';
+					sync();
+				}
+			});
 
-				if (!connectButton) {
+			connect.addEventListener('click', async function () {
+				const wallet = window.MonoverseDogeDrop;
+
+				if (pending || source() !== 'mydogemask' || !wallet?.canConnect()) {
 					return;
 				}
 
-				connectButton.disabled = true;
+				const currentRevision = revision;
+				let failure = '';
+				pending = true;
+				sync();
 
 				try {
-					await connectDogeWallet();
+					const state = await wallet.connect();
+
+					if (currentRevision !== revision || source() !== 'mydogemask') {
+						return;
+					}
+
+					if (state?.connected && state.address?.trim()) {
+						stagedAddress = state.address.trim();
+					} else {
+						failure = i18n.dogeNotAuthorized;
+					}
+				} catch (error) {
+					failure = i18n.dogeConnectFailed;
 				} finally {
-					connectButton.disabled = false;
+					pending = false;
+					sync();
+
+					if (failure && currentRevision === revision) {
+						showStatus(failure, 'error');
+					}
 				}
-			}
-		);
+			});
+
+			window.addEventListener('monoverse:dogedrop-change', function () {
+				const state = window.MonoverseDogeDrop?.getState();
+
+				if (!state?.connected || state.address !== stagedAddress) {
+					stagedAddress = '';
+				}
+
+				sync();
+			});
+
+			sync();
+		}
 
 		const clearButton = document.getElementById(
 			'clear-local-chat-preferences'
@@ -596,10 +435,7 @@
 
 		updateSaveCards();
 
-		checkDogeWalletConnection()
-			.finally(function () {
-				syncDogeSource();
-			});
+		initDogePreferences();
 
 		if (selectedTarget() === 'local') {
 			populateForm(

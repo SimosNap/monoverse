@@ -69,9 +69,14 @@ return [
 			'panel_title' => 'Dogecoin tips',
 			'intro' => 'Choose where Monoverse should get your Dogecoin address from to receive tips from other users.',
 
-			'mydogemask' => [
-				'title' => 'MyDogeMask',
-				'help' => 'Use the MyDogeMask wallet address connected to this browser.',
+			'invalid_source' => 'Choose DogeDrop or SimosNap.',
+			'invalid_address' => 'Invalid Dogecoin address. Select an address from DogeDrop.',
+			'disabled' => 'Dogecoin tips are disabled.',
+			'save_failed' => 'Could not save your tipping preference.',
+
+			'dogedrop' => [
+				'title' => 'DogeDrop',
+				'help' => 'Connect DogeDrop and save its address to receive tips.',
 			],
 
 			'simosnap' => [
@@ -81,7 +86,7 @@ return [
 				'address_missing' => 'No Dogecoin address is configured on your SimosNap account.',
 			],
 
-			'connect' => 'Connect MyDogeMask',
+			'connect' => 'Use DogeDrop address',
 			'save' => 'Save preference',
 		],
 
@@ -104,13 +109,13 @@ return [
 			'local_cleared' => 'Browser data deleted.',
 
 			'doge' => [
-				'connecting' => 'Connecting to MyDogeMask…',
-				'connected_address' => 'MyDogeMask connected. Address: :address',
-				'connect_failed' => 'Unable to connect MyDogeMask.',
+				'connecting' => 'Connecting to DogeDrop…',
+				'connected_address' => 'Selected address: :address. Save your preference to use it.',
+				'connect_failed' => 'Unable to connect DogeDrop.',
 				'use_simosnap_address' => 'The Dogecoin address configured on your SimosNap account will be used.',
-				'wallet_connected_address' => 'MyDogeMask connected. Address: :address',
-				'configured_address' => 'Configured MyDogeMask address: :address',
-				'wallet_detected' => 'MyDogeMask detected. Connect the wallet to use its address.',
+				'wallet_connected_address' => 'DogeDrop connected. Address: :address',
+				'configured_address' => 'Saved address: :address',
+				'wallet_detected' => 'Use DogeDrop to select a receiving address.',
 			],
 		],
 	],

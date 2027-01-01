@@ -178,8 +178,6 @@ class View
         switch ($view) {
 
             case 'profile':
-                $jsFiles[] = 'mydogemask';
-                $jsFiles[] = 'doge-tip';
                 $jsFiles[] = 'profile';
                 break;
 
@@ -196,7 +194,6 @@ class View
                 break;
 
             case 'account':
-                $jsFiles[] = 'mydogemask';
                 $jsFiles[] = 'account';
                 break;
 

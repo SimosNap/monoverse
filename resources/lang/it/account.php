@@ -69,9 +69,14 @@ return [
 			'panel_title' => 'Mance Dogecoin',
 			'intro' => 'Scegli da dove Monoverse deve ottenere il tuo indirizzo Dogecoin per ricevere mance dagli altri utenti.',
 
-			'mydogemask' => [
-				'title' => 'MyDogeMask',
-				'help' => "Usa l'indirizzo del wallet MyDogeMask collegato a questo browser.",
+			'invalid_source' => 'Scegli DogeDrop o SimosNap.',
+			'invalid_address' => 'Indirizzo Dogecoin non valido. Seleziona un indirizzo da DogeDrop.',
+			'disabled' => 'Le mance Dogecoin sono disattivate.',
+			'save_failed' => 'Impossibile salvare la preferenza per le mance.',
+
+			'dogedrop' => [
+				'title' => 'DogeDrop',
+				'help' => 'Collega DogeDrop e salva il suo indirizzo per ricevere le mance.',
 			],
 
 			'simosnap' => [
@@ -81,7 +86,7 @@ return [
 				'address_missing' => 'Nessun indirizzo Dogecoin configurato sul tuo account SimosNap.',
 			],
 
-			'connect' => 'Collega MyDogeMask',
+			'connect' => 'Usa indirizzo DogeDrop',
 			'save' => 'Salva preferenza',
 		],
 
@@ -104,13 +109,13 @@ return [
 			'local_cleared' => 'Dati salvati nel browser eliminati.',
 
 			'doge' => [
-				'connecting' => 'Connessione a MyDogeMask in corso…',
-				'connected_address' => 'MyDogeMask collegato. Indirizzo: :address',
-				'connect_failed' => 'Impossibile collegare MyDogeMask.',
+				'connecting' => 'Connessione a DogeDrop in corso…',
+				'connected_address' => 'Indirizzo selezionato: :address. Salva la preferenza per usarlo.',
+				'connect_failed' => 'Impossibile collegare DogeDrop.',
 				'use_simosnap_address' => 'Verrà utilizzato l’indirizzo Dogecoin configurato sul tuo account SimosNap.',
-				'wallet_connected_address' => 'MyDogeMask connesso. Indirizzo: :address',
-				'configured_address' => 'Indirizzo MyDogeMask configurato: :address',
-				'wallet_detected' => 'MyDogeMask rilevato. Collega il wallet per usare il suo indirizzo.',
+				'wallet_connected_address' => 'DogeDrop connesso. Indirizzo: :address',
+				'configured_address' => 'Indirizzo salvato: :address',
+				'wallet_detected' => 'Usa DogeDrop per selezionare un indirizzo di ricezione.',
 			],
 		],
 	],

@@ -3,17 +3,18 @@
 declare(strict_types=1);
 
 return [
-	'mydoge' => [
+	'dogedrop' => [
 		'wallet_not_connected' => 'Wallet non connesso',
 		'not_connected' => 'Non connesso',
 		'balance' => 'Saldo',
-		'your_doge_address' => 'Il tuo indirizzo DOGE',
+		'your_doge_address' => 'Indirizzo salvato per le mance',
 		'copy' => 'Copia',
-		'fallback_help' => 'MyDogeMask non è disponibile in questo browser. Puoi utilizzare questo indirizzo con un altro wallet Dogecoin.',
-		'connect' => 'Collega MyDogeMask',
-		'unavailable' => 'MyDogeMask non disponibile',
+		'fallback_help' => 'Il wallet collegato può avere un indirizzo diverso da quello salvato per le mance.',
+		'open' => 'Apri DogeDrop',
+		'connect' => 'Collega DogeDrop',
+		'unavailable' => 'DogeDrop non disponibile',
 		'connected' => 'Connesso',
-		'disconnect' => 'Scollega MyDogeMask',
+		'disconnect' => 'Scollega DogeDrop',
 		'copied' => 'Copiato',
 		'wallet_connected' => 'Wallet connesso',
 	],
@@ -27,7 +28,7 @@ return [
 			'address_label' => 'Indirizzo Dogecoin',
 			'qr_label' => 'QR code indirizzo Dogecoin',
 			'copy' => 'Copia',
-			'help' => 'MyDogeMask non è disponibile in questo browser. Puoi utilizzare questo indirizzo con un altro wallet Dogecoin.',
+			'help' => 'Puoi usare l’indirizzo o il codice QR con un altro wallet Dogecoin.',
 		],
 
 		'amount' => [
@@ -62,15 +63,17 @@ return [
 			'ping_failed' => 'Impossibile pubblicare il Ping.',
 			'address_unavailable' => 'Indirizzo Dogecoin non disponibile.',
 			'invalid_amount' => 'Inserisci un importo DOGE valido.',
-			'mydoge_unavailable' => 'MyDogeMask non è disponibile in questo browser.',
-			'missing_txid' => 'MyDogeMask non ha restituito un transaction ID.',
+			'dogedrop_unavailable' => 'DogeDrop non disponibile. Puoi usare l’indirizzo o il codice QR.',
+			'missing_txid' => 'DogeDrop non ha restituito un ID di transazione valido.',
 			'send_failed' => 'Invio non riuscito:',
 			'unknown' => 'errore sconosciuto',
-			'connection_not_authorized' => 'Connessione a MyDogeMask non autorizzata.',
+			'disconnect_failed' => 'Impossibile scollegare DogeDrop.',
+			'check_wallet' => 'Esito non confermato. Controlla la cronologia in DogeDrop prima di riprovare.',
+			'connection_not_authorized' => 'Connessione a DogeDrop non autorizzata.',
 		],
 
 		'status' => [
-			'confirm_transaction' => 'Conferma la transazione in MyDogeMask…',
+			'confirm_transaction' => 'Conferma la transazione in DogeDrop…',
 			'sent' => 'Mancia inviata.',
 			'view_transaction' => 'Visualizza transazione',
 			'ping_shared' => 'Condivisa anche in un Ping.',

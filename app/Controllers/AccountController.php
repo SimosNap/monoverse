@@ -73,7 +73,11 @@ class AccountController extends BaseController
             ?? ''
         ));
 
-        if ($username !== '') {
+        if (
+            $username !== ''
+            && ($profile['doge_tip_source'] ?? '') === 'simosnap'
+            && $this->settings?->get('crypto_tips_enabled', '0') === '1'
+        ) {
             $simosnapDogecoinAddress =
                 $this->simosnap->getDogecoinAddress($username);
         }
@@ -105,6 +109,7 @@ class AccountController extends BaseController
             'title' => 'Account',
             'profile' => $profile ?: [],
             'simosnapDogecoinAddress' => $simosnapDogecoinAddress,
+            'dogeTipError' => $this->session->getFlash('doge_tip_error'),
             'isModerator' => $this->authorization->isModerator($user),
             'following' => $following,
         ]);
@@ -865,58 +870,42 @@ class AccountController extends BaseController
             return;
         }
 
-        $sub = trim(
-            (string) ($user['sub'] ?? '')
-        );
-
-        if ($sub === '') {
-            $this->response->redirect('/account');
+        if ($this->settings?->get('crypto_tips_enabled', '0') !== '1') {
+            $this->rejectDogeTipSettings('disabled');
             return;
         }
 
-        $profile = $this->profiles->findBySub($sub);
+        $sub = trim((string) ($user['sub'] ?? ''));
+        $profile = $sub !== '' ? $this->profiles->findBySub($sub) : false;
 
         if (!$profile) {
-            $this->response->redirect('/account');
+            $this->rejectDogeTipSettings('save_failed');
             return;
         }
 
-        $source = trim(
-            (string) $this->request->post(
-                'doge_tip_source',
-                ''
-            )
-        );
+        $source = $this->request->post('doge_tip_source');
 
-        if (
-            !in_array(
-                $source,
-                [
-                    'mydogemask',
-                    'simosnap',
-                ],
-                true
-            )
-        ) {
-            $source = null;
+        if (!in_array($source, ['mydogemask', 'simosnap'], true)) {
+            $this->rejectDogeTipSettings('invalid_source');
+            return;
         }
 
         $address = null;
 
         if ($source === 'mydogemask') {
-            $address = trim(
-                (string) $this->request->post(
-                    'doge_tip_address',
-                    ''
-                )
-            );
+            $address = $this->request->post('doge_tip_address');
+            $unchanged = ($profile['doge_tip_source'] ?? '') === 'mydogemask'
+                && ($profile['doge_tip_address'] ?? null) === $address;
 
-            if ($address === '') {
-                $address = null;
+            if (
+                !is_string($address)
+                || trim($address) === ''
+                || (!$unchanged && !$this->isDogecoinAddress($address))
+            ) {
+                $this->rejectDogeTipSettings('invalid_address');
+                return;
             }
-        }
-
-        if ($source === 'simosnap') {
+        } else {
             $username = trim((string) (
                 $user['username']
                 ?? $user['preferred_username']
@@ -928,26 +917,67 @@ class AccountController extends BaseController
                 ? $this->simosnap->getDogecoinAddress($username)
                 : null;
 
-            if ($simosnapAddress === null) {
-                $this->session->flash(
-                    'error',
-                    'Non hai configurato un indirizzo Dogecoin sul tuo account SimosNap.'
-                );
+            if ($simosnapAddress === null || $simosnapAddress === '') {
+                $this->rejectDogeTipSettings('simosnap.address_missing');
+                return;
+            }
 
-                $this->response->redirect('/account');
+            if (!$this->isDogecoinAddress($simosnapAddress)) {
+                $this->rejectDogeTipSettings('invalid_address');
                 return;
             }
         }
 
-        $this->profiles->updateDogeTipSettings(
-            $sub,
-            $source,
-            $address
-        );
+        if (!$this->profiles->updateDogeTipSettings($sub, $source, $address)) {
+            $this->rejectDogeTipSettings('save_failed');
+            return;
+        }
 
-        $this->response->redirect(
-            '/account?doge_saved=1'
-        );
+        $this->response->redirect('/account?doge_saved=1');
+    }
+
+    private function rejectDogeTipSettings(string $reason): void
+    {
+        $this->session->flash('doge_tip_error', 'account.main.doge.' . $reason);
+        $this->response->redirect('/account#mv-doge-preference-error');
+    }
+
+    private function isDogecoinAddress(string $address): bool
+    {
+        if (strlen($address) !== 34) {
+            return false;
+        }
+
+        $alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+        $bytes = array_fill(0, 25, 0);
+
+        foreach (str_split($address) as $digit) {
+            $carry = strpos($alphabet, $digit);
+
+            if ($carry === false) {
+                return false;
+            }
+
+            for ($i = 24; $i >= 0; --$i) {
+                $carry += $bytes[$i] * 58;
+                $bytes[$i] = $carry & 0xff;
+                $carry >>= 8;
+            }
+
+            if ($carry !== 0) {
+                return false;
+            }
+        }
+
+        if (!in_array($bytes[0], [0x1e, 0x16], true)) {
+            return false;
+        }
+
+        $decoded = pack('C*', ...$bytes);
+        $payload = substr($decoded, 0, 21);
+        $digest = hash('sha256', hash('sha256', $payload, true), true);
+
+        return hash_equals(substr($digest, 0, 4), substr($decoded, 21));
     }
 
     public function publicProfile(): void

@@ -17,6 +17,7 @@ $selectedNickname = (string) (
 );
 
 $selectedSex = (string) ($profile['sex'] ?? 'U');
+$dogeTipsEnabled = ($settings['crypto_tips_enabled'] ?? '0') === '1';
 ?>
 
 <section class="mv-account">
@@ -251,6 +252,10 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
     ?>
 
+    <?php if ($dogeTipsEnabled): ?>
+        <form id="mv-doge-preferences" method="post" action="/account/doge-tips" hidden></form>
+    <?php endif; ?>
+
     <form
         id="account-chat-preferences"
         class="mv-account-form"
@@ -302,7 +307,7 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
             'UTF-8'
         ) ?>"
         data-i18n-doge-unavailable="<?= htmlspecialchars(
-            $t('crypto.js.errors.mydoge_unavailable'),
+            $t('crypto.js.errors.dogedrop_unavailable'),
             ENT_QUOTES,
             'UTF-8'
         ) ?>"
@@ -779,7 +784,13 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
         </div>
 
-        <?php if (($settings['crypto_tips_enabled'] ?? '0') === '1'): ?>
+        <?php if (!empty($dogeTipError)): ?>
+            <p id="mv-doge-preference-error" class="mv-doge-wallet-status is-error" role="alert">
+                <?= htmlspecialchars($t($dogeTipError), ENT_QUOTES, 'UTF-8') ?>
+            </p>
+        <?php endif; ?>
+
+        <?php if ($dogeTipsEnabled): ?>
 
             <?php ob_start(); ?>
 
@@ -802,7 +813,9 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
                         <input
                             type="radio"
+                            form="mv-doge-preferences"
                             name="doge_tip_source"
+                            required
                             value="mydogemask"
                             <?= ($profile['doge_tip_source'] ?? null) === 'mydogemask'
                                 ? 'checked'
@@ -813,7 +826,7 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
                             <strong>
                                 <?= htmlspecialchars(
-                                    $t('account.main.doge.mydogemask.title'),
+                                    $t('account.main.doge.dogedrop.title'),
                                     ENT_QUOTES,
                                     'UTF-8'
                                 ) ?>
@@ -821,7 +834,7 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
                             <small>
                                 <?= htmlspecialchars(
-                                    $t('account.main.doge.mydogemask.help'),
+                                    $t('account.main.doge.dogedrop.help'),
                                     ENT_QUOTES,
                                     'UTF-8'
                                 ) ?>
@@ -835,7 +848,9 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
                         <input
                             type="radio"
+                            form="mv-doge-preferences"
                             name="doge_tip_source"
+                            required
                             value="simosnap"
                             <?= ($profile['doge_tip_source'] ?? null) === 'simosnap'
                                 ? 'checked'
@@ -868,7 +883,7 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
                 <?php if (($profile['doge_tip_source'] ?? '') === 'simosnap'): ?>
 
-                    <div class="mv-doge-wallet-status is-info">
+                    <div id="mv-doge-simosnap-status" class="mv-doge-wallet-status is-info">
 
                         <?php if (!empty($simosnapDogecoinAddress)): ?>
 
@@ -906,10 +921,13 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
                 <input
                     type="hidden"
+                    form="mv-doge-preferences"
                     id="doge_tip_address"
                     name="doge_tip_address"
                     value="<?= htmlspecialchars(
-                        (string) ($profile['doge_tip_address'] ?? ''),
+                        ($profile['doge_tip_source'] ?? '') === 'mydogemask'
+                            ? (string) ($profile['doge_tip_address'] ?? '')
+                            : '',
                         ENT_QUOTES,
                         'UTF-8'
                     ) ?>"
@@ -917,12 +935,15 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
 
                 <div
                     id="mv-doge-wallet-status"
+                    role="status"
                     class="mv-doge-wallet-status"
                 ></div>
 
                 <button
                     type="button"
                     id="mv-doge-connect"
+                    form="mv-doge-preferences"
+                    hidden
                     class="mv-button mv-button-primary"
                 >
 
@@ -942,8 +963,8 @@ $selectedSex = (string) ($profile['sex'] ?? 'U');
                 <button
                     type="submit"
                     class="mv-button"
-                    formaction="/account/doge-tips"
-                    formmethod="post"
+                    form="mv-doge-preferences"
+                    id="mv-doge-save"
                 >
                     <?= htmlspecialchars(
                         $t('account.main.doge.save'),

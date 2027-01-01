@@ -329,7 +329,7 @@ return [
 
 			'enable' => [
 				'label' => 'Enable Dogecoin tips',
-				'help' => 'Allows users to configure a Dogecoin address to receive tips through MyDogeMask or their SimosNap account. Monoverse never holds funds or private keys.',
+				'help' => 'Allows users to configure a Dogecoin address to receive tips through DogeDrop or their SimosNap account. Monoverse never holds funds or private keys.',
 			],
 
 			'profiles' => [

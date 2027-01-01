@@ -12,7 +12,7 @@ $cryptoTipsEnabled = (
         ($settings['crypto_tips_enabled'] ?? '0') === '1'
     );
 
-$myDogeConfigured = (
+$hasSavedDogeAddress = (
     $isLogged
     && ($currentProfile['doge_tip_source'] ?? '') === 'mydogemask'
     && trim(
@@ -436,7 +436,7 @@ $ogPublishedTime = trim(
         )
     );
 
-    if ($cryptoTipsEnabled) {
+    if ($cryptoTipsEnabled && $isLogged) {
         array_unshift(
             $allCssFiles,
             'doge-tip'
@@ -476,8 +476,8 @@ $ogPublishedTime = trim(
                 ? 'terminal'
                 : 'default';
         }
-        $cssVersion = $css === 'landing-chat'
-            ? '?v=' . filemtime(__DIR__ . '/../' . $cssTheme . '/assets/css/landing-chat.css')
+        $cssVersion = in_array($css, ['landing-chat', 'doge-tip'], true)
+            ? '?v=' . filemtime(__DIR__ . '/../' . $cssTheme . '/assets/css/' . $css . '.css')
             : '';
         ?>
 
@@ -991,7 +991,7 @@ $ogPublishedTime = trim(
                         'active' => str_starts_with($currentPath, '/notifications'),
                     ]) ?>
 
-                    <?php if ($myDogeConfigured): ?>
+                    <?php if ($cryptoTipsEnabled): ?>
 
                         <div
                             class="mv-mydoge-nav"
@@ -1002,72 +1002,47 @@ $ogPublishedTime = trim(
                                 'UTF-8'
                             ) ?>"
                             data-i18n-unavailable="<?= htmlspecialchars(
-                                $t('crypto.mydoge.unavailable'),
+                                $t('crypto.dogedrop.unavailable'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-connected="<?= htmlspecialchars(
-                                $t('crypto.mydoge.connected'),
+                                $t('crypto.dogedrop.connected'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-not-connected="<?= htmlspecialchars(
-                                $t('crypto.mydoge.not_connected'),
+                                $t('crypto.dogedrop.not_connected'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-disconnect="<?= htmlspecialchars(
-                                $t('crypto.mydoge.disconnect'),
+                                $t('crypto.dogedrop.disconnect'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-connect="<?= htmlspecialchars(
-                                $t('crypto.mydoge.connect'),
+                                $t('crypto.dogedrop.connect'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-copied="<?= htmlspecialchars(
-                                $t('crypto.mydoge.copied'),
+                                $t('crypto.dogedrop.copied'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-copy="<?= htmlspecialchars(
-                                $t('crypto.mydoge.copy'),
+                                $t('crypto.dogedrop.copy'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-wallet-connected="<?= htmlspecialchars(
-                                $t('crypto.mydoge.wallet_connected'),
+                                $t('crypto.dogedrop.wallet_connected'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
                             data-i18n-wallet-not-connected="<?= htmlspecialchars(
-                                $t('crypto.mydoge.wallet_not_connected'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>"
-                            data-i18n-browser-unavailable="<?= htmlspecialchars(
-                                $t('crypto.js.errors.mydoge_unavailable'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>"
-                            data-i18n-connection-not-authorized="<?= htmlspecialchars(
-                                $t('crypto.js.errors.connection_not_authorized'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>"
-                            data-i18n-address-unavailable="<?= htmlspecialchars(
-                                $t('crypto.js.errors.address_unavailable'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>"
-                            data-i18n-invalid-amount="<?= htmlspecialchars(
-                                $t('crypto.js.errors.invalid_amount'),
-                                ENT_QUOTES,
-                                'UTF-8'
-                            ) ?>"
-                            data-i18n-missing-txid="<?= htmlspecialchars(
-                                $t('crypto.js.errors.missing_txid'),
+                                $t('crypto.dogedrop.wallet_not_connected'),
                                 ENT_QUOTES,
                                 'UTF-8'
                             ) ?>"
@@ -1077,16 +1052,17 @@ $ogPublishedTime = trim(
                                 type="button"
                                 class="mv-site-nav-link mv-mydoge-nav-toggle"
                                 id="mv-mydoge-nav-toggle"
+                                aria-controls="mv-mydoge-dropdown"
                                 aria-expanded="false"
                             >
 
-                                <span>MyDoge</span>
+                                <span>DogeDrop</span>
 
                                 <span
                                     class="mv-mydoge-status-dot is-offline"
                                     id="mv-mydoge-status-dot"
                                     aria-label="<?= htmlspecialchars(
-                                        $t('crypto.mydoge.wallet_not_connected'),
+                                        $t('crypto.dogedrop.wallet_not_connected'),
                                         ENT_QUOTES,
                                         'UTF-8'
                                     ) ?>"
@@ -1105,9 +1081,9 @@ $ogPublishedTime = trim(
                                         id="mv-mydoge-dropdown-dot"
                                     ></span>
 
-                                    <strong id="mv-mydoge-connection-label">
+                                    <strong id="mv-mydoge-connection-label" aria-live="polite">
                                         <?= htmlspecialchars(
-                                            $t('crypto.mydoge.not_connected'),
+                                            $t('crypto.dogedrop.not_connected'),
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
@@ -1121,7 +1097,7 @@ $ogPublishedTime = trim(
                                 >
                                     <div class="mv-mydoge-dropdown-label">
                                         <?= htmlspecialchars(
-                                            $t('crypto.mydoge.balance'),
+                                            $t('crypto.dogedrop.balance'),
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
@@ -1132,18 +1108,10 @@ $ogPublishedTime = trim(
                                         <span>DOGE</span>
                                     </div>
 
-                                    <div
-                                        class="mv-mydoge-dropdown-address"
-                                        id="mv-mydoge-address"
-                                    >
-                                        <?= htmlspecialchars(
-                                            (string) $currentProfile['doge_tip_address'],
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                        ) ?>
-                                    </div>
+                                    <div class="mv-mydoge-dropdown-address" id="mv-mydoge-address"></div>
                                 </div>
 
+                                <?php if ($hasSavedDogeAddress): ?>
                                 <div
                                     class="mv-mydoge-fallback"
                                     id="mv-mydoge-fallback"
@@ -1151,7 +1119,7 @@ $ogPublishedTime = trim(
                                 >
                                     <div class="mv-mydoge-dropdown-label">
                                         <?= htmlspecialchars(
-                                            $t('crypto.mydoge.your_doge_address'),
+                                            $t('crypto.dogedrop.your_doge_address'),
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
@@ -1170,7 +1138,7 @@ $ogPublishedTime = trim(
                                             id="mv-mydoge-copy-address"
                                         >
                                             <?= htmlspecialchars(
-                                                $t('crypto.mydoge.copy'),
+                                                $t('crypto.dogedrop.copy'),
                                                 ENT_QUOTES,
                                                 'UTF-8'
                                             ) ?>
@@ -1179,12 +1147,18 @@ $ogPublishedTime = trim(
 
                                     <div class="mv-mydoge-fallback-help">
                                         <?= htmlspecialchars(
-                                            $t('crypto.mydoge.fallback_help'),
+                                            $t('crypto.dogedrop.fallback_help'),
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ) ?>
                                     </div>
                                 </div>
+
+                                <?php endif; ?>
+
+                                <button type="button" class="mv-mydoge-dropdown-action" id="mv-mydoge-open" hidden>
+                                    <?= htmlspecialchars($t('crypto.dogedrop.open'), ENT_QUOTES, 'UTF-8') ?>
+                                </button>
 
                                 <button
                                     type="button"
@@ -1192,7 +1166,7 @@ $ogPublishedTime = trim(
                                     id="mv-mydoge-connect-action"
                                 >
                                     <?= htmlspecialchars(
-                                        $t('crypto.mydoge.connect'),
+                                        $t('crypto.dogedrop.connect'),
                                         ENT_QUOTES,
                                         'UTF-8'
                                     ) ?>
@@ -1619,10 +1593,10 @@ $allJsFiles = array_values(
 );
 ?>
 <?php
-if ($cryptoTipsEnabled) {
+if ($cryptoTipsEnabled && $isLogged) {
     array_unshift(
         $allJsFiles,
-        'mydogemask',
+        'dogedrop',
         'doge-tip'
     );
 
@@ -1631,7 +1605,7 @@ if ($cryptoTipsEnabled) {
     );
 }
 ?>
-<?php if ($cryptoTipsEnabled): ?>
+<?php if ($cryptoTipsEnabled && $isLogged): ?>
 
     <script src="/assets/vendor/qrcodejs/qrcode.min.js"></script>
 
@@ -1662,9 +1636,12 @@ if ($cryptoTipsEnabled) {
                 'invalidAmount' => $t(
                     'crypto.js.errors.invalid_amount'
                 ),
-                'myDogeUnavailable' => $t(
-                    'crypto.js.errors.mydoge_unavailable'
+                'dogeDropUnavailable' => $t(
+                    'crypto.js.errors.dogedrop_unavailable'
                 ),
+                'connectionNotAuthorized' => $t('crypto.js.errors.connection_not_authorized'),
+                'disconnectFailed' => $t('crypto.js.errors.disconnect_failed'),
+                'checkWallet' => $t('crypto.js.errors.check_wallet'),
                 'missingTxId' => $t(
                     'crypto.js.errors.missing_txid'
                 ),
@@ -1790,8 +1767,8 @@ if ($cryptoTipsEnabled) {
         ? $theme
         : 'default';
 
-    $jsVersion = $js === 'landing-chat'
-        ? '?v=' . filemtime(__DIR__ . '/../' . $jsTheme . '/assets/js/landing-chat.js')
+    $jsVersion = in_array($js, ['landing-chat', 'account', 'dogedrop', 'doge-tip'], true)
+        ? '?v=' . filemtime(__DIR__ . '/../' . $jsTheme . '/assets/js/' . $js . '.js')
         : '';
 
     ?>

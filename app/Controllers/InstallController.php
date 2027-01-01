@@ -7,7 +7,6 @@ use Monoverse\Core\Request;
 use Monoverse\Core\Response;
 use Monoverse\Core\Session;
 use Monoverse\Core\View;
-use Monoverse\Installer\InstallationRunner;
 use Monoverse\Installer\Installer;
 use Monoverse\Services\EditionService;
 use Monoverse\Services\InstallerService;
@@ -332,16 +331,9 @@ class InstallController
             );
         }
 
-        $runner = new InstallationRunner();
-
-        if (
-            !$runner->run(
-                $this->installerService
-                    ->installationData()
-            )
-        ) {
+        if (!$this->installerService->runInstallation()) {
             $this->response->redirect(
-                '/install/summary'
+                $this->installerService->firstIncompleteStep()
             );
         }
 

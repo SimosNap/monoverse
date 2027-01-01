@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Monoverse\Services;
 
 use Monoverse\Core\Session;
+use Monoverse\Installer\InstallationRunner;
 use Monoverse\Validation\Validator;
 
 class InstallerService
@@ -11,7 +12,8 @@ class InstallerService
     public function __construct(
         private Session $session,
         private Validator $validator,
-        private Translator $translator
+        private Translator $translator,
+        private InstallationRunner $runner = new InstallationRunner()
     ) {
     }
 
@@ -80,16 +82,12 @@ class InstallerService
             );
 
         if ($this->validator->fails()) {
-            $this->session->flash(
-                'errors',
-                $this->validator->errors()
-            );
+            $this->rejectDatabase($database, $this->validator->errors());
+            return false;
+        }
 
-            $this->session->flash(
-                'old',
-                $database
-            );
-
+        if (!$this->runner->checkDatabase($database)) {
+            $this->rejectDatabase($database, $this->databaseErrors());
             return false;
         }
 
@@ -99,6 +97,27 @@ class InstallerService
         );
 
         return true;
+    }
+
+    private function rejectDatabase(array $database, array $errors): void
+    {
+        $this->session->remove('install.database');
+        $this->session->flash('errors', $errors);
+        $this->session->flash('old', [
+            'host' => $database['host'] ?? '',
+            'name' => $database['name'] ?? '',
+            'user' => $database['user'] ?? '',
+        ]);
+    }
+
+    private function databaseErrors(): array
+    {
+        return [
+            'db_name' => $this->translator->translate(
+                $this->runner->databaseError()
+                    ?? 'installer.validation.database_check_failed'
+            ),
+        ];
     }
 
     public function getDatabase(): array
@@ -343,6 +362,19 @@ class InstallerService
         }
 
         return '/install/summary';
+    }
+
+    public function runInstallation(): bool
+    {
+        if ($this->runner->run($this->installationData())) {
+            return true;
+        }
+
+        if ($this->runner->databaseError() !== null) {
+            $this->rejectDatabase($this->getDatabase(), $this->databaseErrors());
+        }
+
+        return false;
     }
 
     public function installationData(): array

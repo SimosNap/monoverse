@@ -70,6 +70,7 @@ return [
 	'database' => [
 		'heading' => 'Configurazione Database',
 		'selected_edition' => 'Edition selezionata:',
+		'empty_required' => 'Per una nuova installazione scegli un database vuoto e dedicato a Monoverse.',
 		'host' => 'Host database',
 		'name' => 'Nome database',
 		'user' => 'Utente database',
@@ -113,6 +114,8 @@ return [
 		'database_host_required' => 'Host database obbligatorio.',
 		'database_name_required' => 'Nome database obbligatorio.',
 		'database_user_required' => 'Utente database obbligatorio.',
+		'database_not_empty' => 'Il database contiene già tabelle o viste. Scegli un database vuoto per continuare.',
+		'database_check_failed' => 'Impossibile verificare il database. Controlla host, nome, credenziali e permessi, poi riprova.',
 		'oauth_client_id_required' => 'Client ID OAuth obbligatorio.',
 		'oauth_client_secret_required' => 'Client Secret OAuth obbligatorio.',
 		'admin_username_required' => 'Username amministratore obbligatorio.',

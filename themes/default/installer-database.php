@@ -21,9 +21,17 @@
         ) ?></strong>
     </p>
 
+    <p>
+        <?= htmlspecialchars(
+            $t('installer.database.empty_required'),
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>
+    </p>
+
     <?php if (!empty($errors)): ?>
 
-        <div class="alert alert-danger">
+        <div class="alert alert-danger" role="alert">
 
             <?php foreach ($errors as $error): ?>
 
@@ -107,12 +115,7 @@
 
                 <input
                     type="password"
-                    name="db_pass"
-                    value="<?= htmlspecialchars(
-                        (string) ($old['pass'] ?? ''),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>">
+                    name="db_pass">
             </label>
         </p>
 

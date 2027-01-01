@@ -8,14 +8,31 @@ use Throwable;
 
 class InstallationRunner
 {
+    private ?string $databaseError = null;
+
+    public function databaseError(): ?string
+    {
+        return $this->databaseError;
+    }
+
+    public function checkDatabase(array $database): bool
+    {
+        return $this->connectEmptyDatabase($database) !== null;
+    }
+
     public function run(array $data): bool
     {
         $database = $data['database'] ?? [];
         $admin = $data['admin'] ?? [];
 
-        try {
-            $pdo = $this->connect($database);
+        // The database may have changed since the wizard checked it.
+        $pdo = $this->connectEmptyDatabase($database);
 
+        if ($pdo === null) {
+            return false;
+        }
+
+        try {
             $this->createSchema($pdo);
             $this->seedSettings(
                 $pdo,
@@ -49,6 +66,12 @@ class InstallationRunner
 
             return true;
         } catch (Throwable $e) {
+            // A concurrent CREATE can still win after the final check.
+            if ($e instanceof \PDOException && $e->getCode() === '42S01') {
+                $this->databaseError = 'installer.validation.database_not_empty';
+                return false;
+            }
+
             file_put_contents(
                 __DIR__ . '/../../storage/install-error.log',
                 '[' . date('c') . '] ' . $e->getMessage() . "\n",
@@ -59,7 +82,55 @@ class InstallationRunner
         }
     }
 
-    private function connect(array $database): PDO
+    private function connectEmptyDatabase(array $database): ?PDO
+    {
+        $this->databaseError = 'installer.validation.database_check_failed';
+        $name = $database['name'] ?? '';
+
+        if (!is_string($name) || trim($name) === '') {
+            return null;
+        }
+
+        try {
+            $pdo = $this->connect($database);
+            $statement = $pdo->query(
+                'SELECT DATABASE() AS selected_db,
+                        EXISTS (
+                            SELECT 1 FROM information_schema.TABLES
+                            WHERE TABLE_SCHEMA = DATABASE()
+                        ) AS has_objects'
+            );
+
+            if ($statement === false) {
+                return null;
+            }
+
+            $row = $statement->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable) {
+            return null;
+        }
+
+        if (!is_array($row) || ($row['selected_db'] ?? null) !== $name) {
+            return null;
+        }
+
+        // Include views. Only an explicit zero permits the installation.
+        $occupied = $row['has_objects'] ?? null;
+
+        if ($occupied === 1 || $occupied === '1') {
+            $this->databaseError = 'installer.validation.database_not_empty';
+            return null;
+        }
+
+        if ($occupied !== 0 && $occupied !== '0') {
+            return null;
+        }
+
+        $this->databaseError = null;
+        return $pdo;
+    }
+
+    protected function connect(array $database): PDO
     {
         $host = $database['host'] ?? 'localhost';
         $name = $database['name'] ?? '';
@@ -96,7 +167,9 @@ class InstallationRunner
             );
         }
 
-        $pdo->exec($schema);
+        if ($pdo->exec($schema) === false) {
+            throw new \RuntimeException('Unable to create the database schema.');
+        }
     }
 
     private function seedSettings(

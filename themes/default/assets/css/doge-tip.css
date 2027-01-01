@@ -443,6 +443,23 @@
 	color: var(--mv-text);
 }
 
+#mv-mydoge-dropdown .mv-mydoge-dropdown-action {
+	min-height: 40px;
+	padding: 8px 12px;
+	line-height: 1.3;
+}
+
+#mv-mydoge-open:not([hidden]) {
+	margin-bottom: 8px;
+	background: var(--mv-soft, var(--mv-bg));
+}
+
+@media (pointer: coarse) {
+	#mv-mydoge-dropdown .mv-mydoge-dropdown-action {
+		min-height: 44px;
+	}
+}
+
 #mv-mydoge-dropdown .mv-mydoge-dropdown-action:hover,
 #mv-mydoge-dropdown .mv-mydoge-copy-address:hover {
 	background: var(--mv-tint);

@@ -74,6 +74,10 @@ class App
                 \Monoverse\Services\ThemeService::class
             );
 
+            if ($this->request->isGet() && $this->request->path() === '/ping') {
+                $settingsService->all();
+            }
+
             $siteTheme = $settingsService->get(
                 'site_theme',
                 $this->config->get('theme', 'default')

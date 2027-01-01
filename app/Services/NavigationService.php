@@ -59,6 +59,14 @@ class NavigationService
 
         ];
 
+        if ($this->auth->can('site')) {
+            $items[] = [
+                'title' => $this->translator->translate('admin.navigation.members'),
+                'url' => '/admin/members',
+                'icon' => 'users',
+            ];
+        }
+
         $edition = new CommunityEdition();
 
         $editionItems = [];

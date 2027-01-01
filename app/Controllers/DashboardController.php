@@ -6,6 +6,7 @@ namespace Monoverse\Controllers;
 use Monoverse\Core\Response;
 use Monoverse\Core\View;
 use Monoverse\Services\AdminAuthService;
+use Monoverse\Services\DashboardStatsService;
 use Monoverse\Services\SettingsService;
 
 class DashboardController
@@ -15,7 +16,8 @@ class DashboardController
         private Response $response,
         private AdminAuthService $auth,
         private \Monoverse\Services\NavigationService $navigation,
-        private SettingsService $settings
+        private SettingsService $settings,
+        private DashboardStatsService $stats
     ) {
     }
 
@@ -23,6 +25,7 @@ class DashboardController
     {
         if (!$this->auth->check()) {
             $this->response->redirect('/admin/login');
+            return;
         }
 
         $settings = $this->settings->all();
@@ -30,6 +33,9 @@ class DashboardController
         $html = $this->view->render('dashboard', [
             'title' => 'Dashboard',
             'settings' => $settings,
+            'dashboardStats' => $this->auth->can('content')
+                ? $this->stats->overview($this->auth->can('site'))
+                : [],
             'admin' => $this->auth->user(),
             'navigation' => $this->navigation->items(),
         ], 'admin-layout');

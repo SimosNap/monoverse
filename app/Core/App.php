@@ -585,13 +585,38 @@ class App
             return new \Monoverse\Validation\Validator();
         });
 
+        $this->container->set(\Monoverse\Services\AdminMemberService::class, function (Container $container) {
+            return new \Monoverse\Services\AdminMemberService(
+                $container->get(Database::class)
+            );
+        });
+
+        $this->container->set(\Monoverse\Controllers\AdminMembersController::class, function (Container $container) {
+            return new \Monoverse\Controllers\AdminMembersController(
+                $container->get(View::class),
+                $container->get(Response::class),
+                $container->get(Request::class),
+                $container->get(\Monoverse\Services\AdminAuthService::class),
+                $container->get(\Monoverse\Services\NavigationService::class),
+                $container->get(\Monoverse\Services\AdminMemberService::class),
+                $container->get(\Monoverse\Services\Translator::class)
+            );
+        });
+
+        $this->container->set(\Monoverse\Services\DashboardStatsService::class, function (Container $container) {
+            return new \Monoverse\Services\DashboardStatsService(
+                $container->get(Database::class)
+            );
+        });
+
         $this->container->set(\Monoverse\Controllers\DashboardController::class, function (Container $container) {
             return new \Monoverse\Controllers\DashboardController(
                 $container->get(View::class),
                 $container->get(Response::class),
                 $container->get(\Monoverse\Services\AdminAuthService::class),
                 $container->get(\Monoverse\Services\NavigationService::class),
-                $container->get(\Monoverse\Services\SettingsService::class)
+                $container->get(\Monoverse\Services\SettingsService::class),
+                $container->get(\Monoverse\Services\DashboardStatsService::class)
             );
         });
 
@@ -1726,6 +1751,9 @@ class App
     private function registerWebRoutes(): void
     {
         $dashboardController = $this->container->get(\Monoverse\Controllers\DashboardController::class);
+        $adminMembersController = $this->container->get(
+            \Monoverse\Controllers\AdminMembersController::class
+        );
         $adminAuthController = $this->container->get(\Monoverse\Controllers\AdminAuthController::class);
         $administratorsController = $this->container->get(
             \Monoverse\Controllers\AdministratorsController::class
@@ -2089,6 +2117,7 @@ class App
         );
 
         $this->router->get('/admin', [$dashboardController, 'index']);
+        $this->router->get('/admin/members', [$adminMembersController, 'index']);
         $this->router->get(
             '/admin/blocks',
             [$blockController, 'index']

@@ -275,9 +275,15 @@ class SimosNapService
             $endpoint .= '/' . rawurlencode($channel);
         }
 
-        $activity = $this->request($endpoint);
+        $activity = $this->requestJson($endpoint, requireSuccess: true);
 
-        if ($activity !== []) {
+        if ($activity !== null) {
+            foreach ($activity as $period) {
+                if (!is_array($period) || !is_string($period['type'] ?? null)) {
+                    return $activity;
+                }
+            }
+
             $temporaryFile = $cacheFile . '.tmp';
 
             $encodedActivity = json_encode(
@@ -302,7 +308,7 @@ class SimosNapService
             }
         }
 
-        return $activity;
+        return $activity ?? [];
     }
 
     public function getMisc(string $nickname): array
@@ -343,6 +349,13 @@ class SimosNapService
 
     private function request(string $endpoint): array
     {
+        return $this->requestJson($endpoint) ?? [];
+    }
+
+    private function requestJson(
+        string $endpoint,
+        bool $requireSuccess = false
+    ): ?array {
         $url = self::API_BASE . $endpoint;
 
         $context = stream_context_create([
@@ -364,7 +377,21 @@ class SimosNapService
         );
 
         if ($json === false || $json === '') {
-            return [];
+            return null;
+        }
+
+        if ($requireSuccess) {
+            $status = 0;
+
+            foreach ($http_response_header ?? [] as $header) {
+                if (preg_match('~^HTTP/\S+\s+(\d{3})\b~i', $header, $match)) {
+                    $status = (int) $match[1];
+                }
+            }
+
+            if ($status !== 200) {
+                return null;
+            }
         }
 
         $decoded = json_decode(
@@ -372,9 +399,15 @@ class SimosNapService
             true
         );
 
-        return is_array($decoded)
-            ? $decoded
-            : [];
+        if (!is_array($decoded)) {
+            return null;
+        }
+
+        if ($decoded === [] && !str_starts_with(ltrim($json), '[')) {
+            return null;
+        }
+
+        return $decoded;
     }
 
     public function getChannelFeatures(array $channelInfo): array

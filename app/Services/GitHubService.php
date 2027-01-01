@@ -77,6 +77,27 @@ final class GitHubService
 			return [];
 		}
 
+		$branch = trim((string) $branch);
+		$defaultCacheFile = $this->dashboardCacheFile($repository, '');
+		$cacheFile = $branch === ''
+			? $defaultCacheFile
+			: $this->dashboardCacheFile($repository, $branch);
+
+		$cached = $this->readDashboardCache($cacheFile, $branch);
+
+		if ($cached === null && $branch !== '') {
+			$cached = $this->readDashboardCache($defaultCacheFile, $branch);
+		}
+
+		if (
+			$cached !== null
+			&& ($cached['repository']['visibility'] ?? '') === 'public'
+			&& ($cached['repository']['private'] ?? null) === false
+			&& strcasecmp($cached['repository']['full_name'], $repository) === 0
+		) {
+			return $cached;
+		}
+
 		$repositoryData = $this->request(
 			'https://api.github.com/repos/'
 			. $repository
@@ -93,54 +114,22 @@ final class GitHubService
 			)
 		);
 
-		$branch = trim(
-			(string) (
-				$branch
-					?? $defaultBranch
-			)
-		);
-
 		if ($branch === '') {
 			$branch = $defaultBranch;
 		}
 
-		$cacheDirectory = __DIR__
-			. '/../../storage/cache';
-
-		$cacheFile = $cacheDirectory
-			. '/github-repository-'
-			. hash(
-				'sha256',
-				strtolower(
-					$repository . '|' . $branch
-				)
-			)
-			. '.json';
-
 		if (
-			is_file($cacheFile)
-			&& (
-				time()
-					- (int) filemtime($cacheFile)
-			) < self::CACHE_TTL
+			$cached !== null
+			&& $cached['branch'] === $branch
+			&& $cached['repository']['full_name'] === ($repositoryData['full_name'] ?? '')
+			&& ($cached['repository']['visibility'] ?? '') === ($repositoryData['visibility'] ?? '')
+			&& ($cached['repository']['private'] ?? null) === ($repositoryData['private'] ?? false)
 		) {
-			$cachedJson = file_get_contents(
-				$cacheFile
-			);
+			return $cached;
+		}
 
-			if (
-				$cachedJson !== false
-				&& $cachedJson !== ''
-			) {
-				$cachedData = json_decode(
-					$cachedJson,
-					true
-				);
-
-				if (is_array($cachedData)) {
-					return $cachedData;
-				}
-			}
+		if ($branch === $defaultBranch) {
+			$cacheFile = $defaultCacheFile;
 		}
 
 		$branches = $this->request(
@@ -3877,6 +3866,66 @@ final class GitHubService
 		}
 
 		return $result;
+	}
+
+	private function dashboardCacheFile(
+		string $repository,
+		string $branch
+	): string {
+		return __DIR__
+			. '/../../storage/cache/github-repository-'
+			. hash('sha256', strtolower($repository) . '|' . $branch)
+			. '.json';
+	}
+
+	private function readDashboardCache(
+		string $cacheFile,
+		string $branch
+	): ?array {
+		if (!is_file($cacheFile)) {
+			return null;
+		}
+
+		$mtime = @filemtime($cacheFile);
+		$now = time();
+
+		if ($mtime === false || $mtime > $now || $now - $mtime >= self::CACHE_TTL) {
+			return null;
+		}
+
+		$json = @file_get_contents($cacheFile);
+
+		if ($json === false || $json === '') {
+			return null;
+		}
+
+		$data = json_decode($json, true);
+
+		if (
+			!is_array($data)
+			|| !is_array($data['repository'] ?? null)
+			|| !is_string($data['repository']['full_name'] ?? null)
+			|| !is_string($data['branch'] ?? null)
+			|| $data['branch'] === ''
+		) {
+			return null;
+		}
+
+		$expected = $branch !== ''
+			? $branch
+			: ($data['repository']['default_branch'] ?? null);
+
+		if ($data['branch'] !== $expected) {
+			return null;
+		}
+
+		foreach (['branches', 'commits', 'releases', 'languages', 'pull_requests', 'issues'] as $key) {
+			if (!is_array($data[$key] ?? null)) {
+				return null;
+			}
+		}
+
+		return $data;
 	}
 
 	private function writeCache(

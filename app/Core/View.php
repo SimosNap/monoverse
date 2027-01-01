@@ -181,6 +181,7 @@ class View
             case 'ping':
             case 'ping-show':
                 $jsFiles[] = 'ping';
+                $jsFiles[] = 'ping-presence';
                 $jsFiles[] = 'ping-attachments';
                 $jsFiles[] = 'autocomplete';
                 break;

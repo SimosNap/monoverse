@@ -12,6 +12,9 @@ class SimosNapService
     private const CHANNEL_INFO_CACHE_TTL = 60;
     private const USER_ACTIVITY_CACHE_TTL = 300;
 
+    private array $channelSnapshots = [];
+    private array $presenceIndex = [];
+
     public function __construct(
         private SettingsService $settings,
         private Translator $translator
@@ -100,128 +103,175 @@ class SimosNapService
 
     public function getChannelUsers(string $channel): array
     {
-        $cacheDirectory = __DIR__ . '/../../storage/cache';
-
-        $cacheFile = $cacheDirectory
-            . '/simosnap-channel-users-'
-            . hash('sha256', strtolower(trim($channel)))
-            . '.json';
-
-        if (
-            is_file($cacheFile)
-            && (time() - (int) filemtime($cacheFile))
-                < self::CHANNEL_USERS_CACHE_TTL
-        ) {
-            $cachedJson = file_get_contents($cacheFile);
-
-            if ($cachedJson !== false && $cachedJson !== '') {
-                $cachedUsers = json_decode($cachedJson, true);
-
-                if (is_array($cachedUsers)) {
-                    return $cachedUsers;
-                }
-            }
-        }
-
-        $users = $this->request(
-            '/channels/' . rawurlencode($channel) . '/users'
-        );
-
-        if ($users !== []) {
-            $temporaryFile = $cacheFile . '.tmp';
-
-            $encodedUsers = json_encode(
-                $users,
-                JSON_UNESCAPED_UNICODE
-                | JSON_UNESCAPED_SLASHES
-            );
-
-            if ($encodedUsers !== false) {
-                if (
-                    file_put_contents(
-                        $temporaryFile,
-                        $encodedUsers,
-                        LOCK_EX
-                    ) !== false
-                ) {
-                    rename($temporaryFile, $cacheFile);
-                }
-            }
-        }
-
-        return $users;
+        return $this->channelSnapshot($channel, false) ?? [];
     }
 
-    public function getAccountPresence(
-        string $account
-    ): array
+    private function channelSnapshot(string $channel, bool $cacheOnly): ?array
     {
-        $channel = trim(
-            (string) $this->settings->get(
-                'chat_default_channel',
-                '#chat'
-            )
-        );
+        $key = strtolower(trim($channel));
 
-        $users = $this->getChannelUsers($channel);
+        if ($key === '') {
+            return null;
+        }
 
-        if ($users === []) {
-            return [
-                'status' => 'offline',
-                'online' => false,
-                'away'   => false,
+        $cacheFile = __DIR__ . '/../../storage/cache/simosnap-channel-users-'
+            . hash('sha256', $key) . '.json';
+
+        if (!isset($this->channelSnapshots[$key])) {
+            $this->channelSnapshots[$key] = [
+                'users' => $this->readChannelUsers($cacheFile),
+                'requested' => false,
             ];
         }
 
-        $found = false;
-        $away = true;
+        $snapshot = &$this->channelSnapshots[$key];
+
+        if ($snapshot['users'] === null && !$cacheOnly && !$snapshot['requested']) {
+            $snapshot['requested'] = true;
+            $snapshot['users'] = $this->refreshChannelUsers($channel, $cacheFile);
+        }
+
+        return $snapshot['users'];
+    }
+
+    private function readChannelUsers(string $cacheFile): ?array
+    {
+        $mtime = @filemtime($cacheFile);
+        $now = time();
+
+        if ($mtime === false || $mtime > $now || $now - $mtime >= self::CHANNEL_USERS_CACHE_TTL) {
+            return null;
+        }
+
+        $json = @file_get_contents($cacheFile);
+
+        if ($json === false || $json === '') {
+            return null;
+        }
+
+        $users = json_decode($json, true);
+
+        if ($users === [] && !str_starts_with(ltrim($json), '[')) {
+            return null;
+        }
+
+        return $this->validChannelUsers($users) ? $users : null;
+    }
+
+    private function validChannelUsers(mixed $users): bool
+    {
+        if (!is_array($users)) {
+            return false;
+        }
 
         foreach ($users as $user) {
-
             if (
-                !empty($user['service'])
-                || !empty($user['bot'])
+                !is_array($user)
+                || !is_scalar($user['nickname'] ?? $user['nick'] ?? $user['account'] ?? null)
+                || (isset($user['account']) && !is_scalar($user['account']))
             ) {
-                continue;
-            }
-
-            if (
-                strcasecmp(
-                    (string) ($user['account'] ?? ''),
-                    $account
-                ) !== 0
-            ) {
-                continue;
-            }
-
-            $found = true;
-
-            if (empty($user['away'])) {
-                $away = false;
-                break;
+                return false;
             }
         }
 
-        if (!$found) {
-            return [
-                'status' => 'offline',
-                'online' => false,
-                'away'   => false,
-            ];
+        return true;
+    }
+
+    private function refreshChannelUsers(string $channel, string $cacheFile): ?array
+    {
+        $lock = @fopen($cacheFile . '.lock', 'c');
+        $locked = $lock !== false && flock($lock, LOCK_EX);
+
+        try {
+            if ($locked) {
+                clearstatcache(true, $cacheFile);
+                $cached = $this->readChannelUsers($cacheFile);
+
+                if ($cached !== null) {
+                    return $cached;
+                }
+            }
+
+            $users = $this->requestJson(
+                '/channels/' . rawurlencode($channel) . '/users',
+                requireSuccess: true
+            );
+
+            if (!$this->validChannelUsers($users)) {
+                return null;
+            }
+
+            $json = json_encode($users, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            if ($locked && $json !== false) {
+                $temporaryFile = $cacheFile . '.tmp';
+
+                if (
+                    @file_put_contents($temporaryFile, $json, LOCK_EX) !== strlen($json)
+                    || !@rename($temporaryFile, $cacheFile)
+                ) {
+                    @unlink($temporaryFile);
+                }
+            }
+
+            return $users;
+        } finally {
+            if ($lock !== false) {
+                fclose($lock);
+            }
+        }
+    }
+
+    public function getAccountPresence(string $account): array
+    {
+        return $this->findAccountPresence($account) ?? [
+            'status' => 'offline',
+            'online' => false,
+            'away' => false,
+        ];
+    }
+
+    public function findAccountPresence(string $account, bool $cacheOnly = false): ?array
+    {
+        $channel = trim((string) $this->settings->get('chat_default_channel', '#chat'));
+        $key = strtolower($channel);
+
+        if (!isset($this->presenceIndex[$key])) {
+            $users = $this->channelSnapshot($channel, $cacheOnly);
+
+            if ($users === null) {
+                return null;
+            }
+
+            $index = [];
+
+            foreach ($users as $user) {
+                if (!empty($user['service']) || !empty($user['bot'])) {
+                    continue;
+                }
+
+                $name = strtolower((string) ($user['account'] ?? ''));
+
+                if ($name === '' || $name === '*') {
+                    continue;
+                }
+
+                if (empty($user['away'])) {
+                    $index[$name] = 'online';
+                } else {
+                    $index[$name] ??= 'away';
+                }
+            }
+
+            $this->presenceIndex[$key] = $index;
         }
 
-        if ($away) {
-            return [
-                'status' => 'away',
-                'online' => true,
-                'away'   => true,
-            ];
-        }
+        $status = $this->presenceIndex[$key][strtolower($account)] ?? 'offline';
 
         return [
-            'status' => 'online',
-            'online' => true,
-            'away'   => false,
+            'status' => $status,
+            'online' => $status !== 'offline',
+            'away' => $status === 'away',
         ];
     }
 

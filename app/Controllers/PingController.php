@@ -48,6 +48,95 @@ class PingController extends BaseController
 		);
 	}
 
+	private ?string $presenceBatch = null;
+
+	private function pingPresence(array $item, bool $post = false): array
+	{
+		$account = trim((string) ($item['username'] ?? ''));
+
+		if (
+			$account === ''
+			|| ($post && in_array($item['source'] ?? '', ['chanzine', 'event'], true))
+			|| (array_key_exists('external_account_exists', $item) && empty($item['external_account_exists']))
+		) {
+			return [];
+		}
+
+		$presence = $this->simosnap->findAccountPresence($account, cacheOnly: true);
+
+		if ($presence !== null) {
+			return $presence;
+		}
+
+		$batches = $this->session->get('ping.presence', []);
+
+		if ($this->presenceBatch === null) {
+			$batches = array_filter(
+				$batches,
+				static fn (array $batch): bool => $batch['expires'] > time()
+			);
+			$batches = array_slice($batches, -7, null, true);
+			$this->presenceBatch = bin2hex(random_bytes(12));
+			$batches[$this->presenceBatch] = [
+				'expires' => time() + 120,
+				'accounts' => [],
+			];
+		}
+
+		$accounts = &$batches[$this->presenceBatch]['accounts'];
+		$index = array_search($account, $accounts, true);
+
+		if ($index === false) {
+			$index = count($accounts);
+			$accounts[] = $account;
+			$this->session->set('ping.presence', $batches);
+		}
+
+		return ['batch' => $this->presenceBatch, 'index' => $index];
+	}
+
+	public function presence(): void
+	{
+		$this->response->header('Cache-Control', 'private, no-store');
+		$id = $_POST['batch'] ?? null;
+		$batches = $this->session->get('ping.presence', []);
+		$batch = is_string($id) ? ($batches[$id] ?? null) : null;
+
+		if ($batch === null || $batch['expires'] <= time()) {
+			$this->response->json(['states' => []], 404);
+			return;
+		}
+
+		unset($batches[$id]);
+		$this->session->set('ping.presence', $batches);
+
+		if (session_status() === PHP_SESSION_ACTIVE) {
+			session_write_close();
+		}
+
+		$states = [];
+
+		foreach ($batch['accounts'] as $account) {
+			$presence = $this->simosnap->findAccountPresence($account);
+
+			if ($presence === null) {
+				$this->response->json(['states' => []], 503);
+				return;
+			}
+
+			$states[] = $presence['status'];
+		}
+
+		$this->response->json([
+			'states' => $states,
+			'labels' => [
+				'online' => $this->translator->translate('common.presence.online'),
+				'away' => $this->translator->translate('common.presence.away'),
+				'offline' => $this->translator->translate('common.presence.offline'),
+			],
+		]);
+	}
+
 	public function index(): void
 	{
 		$pageSize = max(
@@ -174,9 +263,7 @@ class PingController extends BaseController
 				$this->translator->getLocale()
 			);
 
-			$post['presence'] = $this->simosnap->getAccountPresence(
-				(string) ($post['username'] ?? '')
-			);
+			$post['presence'] = $this->pingPresence($post, true);
 
 			$post['can_delete'] = $this->authorization->canDeletePost(
 				$user ?? [],
@@ -565,9 +652,7 @@ class PingController extends BaseController
 				$this->translator->getLocale()
 			);
 
-			$post['presence'] = $this->simosnap->getAccountPresence(
-				(string) ($post['username'] ?? '')
-			);
+			$post['presence'] = $this->pingPresence($post, true);
 
 			$post['can_delete'] = $this->authorization->canDeletePost(
 				$user ?? [],
@@ -670,9 +755,7 @@ class PingController extends BaseController
 			$this->translator->getLocale()
 		);
 
-		$post['presence'] = $this->simosnap->getAccountPresence(
-			(string) ($post['username'] ?? '')
-		);
+		$post['presence'] = $this->pingPresence($post, true);
 
 		$post['can_edit'] = $this->authorization->canEditPost(
 			$user ?? [],
@@ -696,9 +779,7 @@ class PingController extends BaseController
 		);
 
 		foreach ($comments as &$comment) {
-			$comment['presence'] = $this->simosnap->getAccountPresence(
-				(string) ($comment['username'] ?? '')
-			);
+			$comment['presence'] = $this->pingPresence($comment);
 
 			$comment['created_at_formatted'] = DateHelper::timeAgo(
 				$comment['created_at'],
@@ -867,9 +948,7 @@ class PingController extends BaseController
 
 		foreach ($comments as &$comment) {
 
-			$comment['presence'] = $this->simosnap->getAccountPresence(
-				(string) ($comment['username'] ?? '')
-			);
+			$comment['presence'] = $this->pingPresence($comment);
 
 			$comment['created_at_formatted'] = DateHelper::timeAgo(
 				$comment['created_at'],

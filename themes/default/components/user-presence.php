@@ -8,6 +8,17 @@ $presence = is_array($presence ?? null)
     ? $presence
     : [];
 
+if (isset($presence['batch'], $presence['index'])): ?>
+    <span
+        class="mv-user-presence"
+        data-presence-batch="<?= htmlspecialchars($presence['batch'], ENT_QUOTES, 'UTF-8') ?>"
+        data-presence-index="<?= (int) $presence['index'] ?>"
+        style="visibility: hidden"
+        aria-hidden="true"
+    ><i class="fa-solid fa-circle" aria-hidden="true"></i></span>
+    <?php return; ?>
+<?php endif;
+
 $showLabel = (bool) ($showLabel ?? false);
 
 $status = (string) ($presence['status'] ?? 'offline');

@@ -1967,6 +1967,7 @@ class App
         );
 
         $this->router->post('/ping', [$pingController, 'store']);
+        $this->router->post('/ping/presence', [$pingController, 'presence']);
         $this->router->post(
             '/ping/doge-tip',
             [$pingController, 'shareDogeTip']

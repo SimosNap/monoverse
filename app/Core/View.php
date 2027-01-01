@@ -28,6 +28,11 @@ class View
         $this->sharedData[$key] = $value;
     }
 
+    public function getShared(string $key): mixed
+    {
+        return $this->sharedData[$key] ?? null;
+    }
+
     public function render(
         string $view,
         array $data = [],

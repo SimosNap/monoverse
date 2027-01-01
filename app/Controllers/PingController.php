@@ -341,12 +341,6 @@ class PingController extends BaseController
 
 		}
 
-		$profile = null;
-
-		if ($user) {
-			$profile = $this->profiles->findBySub($user['sub']);
-		}
-
 		$savedUuids = $currentSub !== null
 			? $this->savedItems->savedUuidSet($currentSub, 'post', array_column($posts, 'uuid'))
 			: [];
@@ -390,7 +384,7 @@ class PingController extends BaseController
 			'query' => $query,
 			'pageSize' => $pageSize,
 			'isLogged' => $this->session->has('auth.user'),
-			'profile' => $profile,
+			'profile' => $this->view->getShared('currentProfile'),
 			'widgetAreas' => $widgetAreas,
 			'blockCssFiles' => $this->blocks->stylesheets(),
 		]);

@@ -21,7 +21,8 @@ class AskVerseAttachmentService
     private string $storagePath;
 
     public function __construct(
-        private Database $database
+        private Database $database,
+        private Translator $translator
     ) {
         $this->storagePath = dirname(__DIR__, 2)
             . '/storage/media/askverse';
@@ -201,12 +202,23 @@ class AskVerseAttachmentService
             throw new \RuntimeException('Invalid upload.');
         }
 
-        if ((int) $file['error'] !== UPLOAD_ERR_OK) {
+        $error = (int) $file['error'];
+
+        if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            throw new \InvalidArgumentException(
+                $this->translator->translate('askverse.attachments.upload_limit')
+            );
+        }
+
+        if ($error === UPLOAD_ERR_PARTIAL) {
+            throw new \InvalidArgumentException(
+                $this->translator->translate('askverse.attachments.incomplete')
+            );
+        }
+
+        if ($error !== UPLOAD_ERR_OK) {
             throw new \RuntimeException(
-                sprintf(
-                    'Upload failed with error code %d.',
-                    (int) $file['error']
-                )
+                sprintf('Upload failed with error code %d.', $error)
             );
         }
 
@@ -217,14 +229,14 @@ class AskVerseAttachmentService
         }
 
         if ((int) $file['size'] <= 0) {
-            throw new \RuntimeException(
-                'The uploaded file is empty.'
+            throw new \InvalidArgumentException(
+                $this->translator->translate('askverse.attachments.incomplete')
             );
         }
 
         if ((int) $file['size'] > self::MAX_FILE_SIZE) {
-            throw new \RuntimeException(
-                'Il file supera la dimensione massima consentita (50 MB).'
+            throw new \InvalidArgumentException(
+                $this->translator->translate('askverse.attachments.too_large')
             );
         }
 
@@ -246,11 +258,8 @@ class AskVerseAttachmentService
         $mimeType = strtolower(trim($mimeType));
 
         if (!isset(self::EXTENSIONS[$mimeType])) {
-            throw new \RuntimeException(
-                sprintf(
-                    'Unsupported MIME type "%s".',
-                    $mimeType
-                )
+            throw new \InvalidArgumentException(
+                $this->translator->translate('askverse.attachments.unsupported')
             );
         }
 

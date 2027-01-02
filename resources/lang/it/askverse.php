@@ -5,6 +5,10 @@ return [
     'attachments' => [
         'label' => 'Allegati',
         'help' => 'Puoi allegare immagini JPEG, PNG, WebP, GIF o AVIF. Dimensione massima: 50 MB per immagine.',
+        'upload_limit' => 'Il file supera il limite di caricamento del server. Scegli un’immagine più piccola.',
+        'incomplete' => 'Il file è vuoto o incompleto. Selezionalo di nuovo e riprova.',
+        'too_large' => 'L’immagine supera il limite di 50 MB. Scegli un’immagine più piccola.',
+        'unsupported' => 'Formato non supportato. Scegli un’immagine JPEG, PNG, WebP, GIF o AVIF.',
     ],
     'create' => [
         'title' => 'Fai una domanda',
@@ -15,6 +19,7 @@ return [
         'content_label' => 'Descrizione',
         'content_placeholder' => 'Aggiungi tutti i dettagli utili per ricevere una risposta...',
         'content_help' => 'Più informazioni fornisci, più sarà facile aiutarti.',
+        'plain_text' => 'Testo semplice',
         'tags_label' => 'Tag',
         'tags_placeholder' => 'irc, linux, configurazione',
         'tags_help' => 'Inserisci fino a 5 tag, separati da virgole.',
@@ -38,6 +43,7 @@ return [
         'remove_filter' => 'Rimuovi filtro',
         'empty' => 'Nessuna domanda trovata.',
         'unknown_user' => 'Utente',
+        'vote' => 'voto',
         'votes' => 'voti',
         'answers' => 'risposte',
         'solved_badge' => 'Risolta',

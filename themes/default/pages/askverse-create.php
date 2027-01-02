@@ -9,6 +9,25 @@ $oldTags = (string) ($oldTags ?? '');
 $oldCode = (string) ($oldCode ?? '');
 $oldCodeLanguage = (string) ($oldCodeLanguage ?? 'text');
 $hasCode = trim($oldCode) !== '';
+$codeLanguages = [
+    'text' => $t('askverse.create.plain_text'),
+    'php' => 'PHP',
+    'javascript' => 'JavaScript',
+    'html' => 'HTML',
+    'css' => 'CSS',
+    'sql' => 'SQL',
+    'bash' => 'Bash',
+    'python' => 'Python',
+    'c' => 'C',
+    'cpp' => 'C++',
+    'java' => 'Java',
+    'json' => 'JSON',
+];
+
+if ($hasCode && $oldCodeLanguage !== '') {
+    $codeLanguages[$oldCodeLanguage] ??= $oldCodeLanguage;
+}
+
 $isEditing = !empty($editingQuestion);
 $formAction = $isEditing
     ? '/askverse/' . rawurlencode((string) $editingQuestion['uuid'])
@@ -130,36 +149,28 @@ $escape = static fn (string $value): string =>
                                 id="askverse-code-language"
                                 name="code_language"
                             >
-                                <?php if ($hasCode): ?>
-                                    <option value="<?= $escape($oldCodeLanguage) ?>" selected>
-                                        <?= $escape($oldCodeLanguage) ?>
-                                    </option>
-                                <?php endif; ?>
-                                <option value="text">Text</option>
-                                <option value="php">PHP</option>
-                                <option value="javascript">JavaScript</option>
-                                <option value="html">HTML</option>
-                                <option value="css">CSS</option>
-                                <option value="sql">SQL</option>
-                                <option value="bash">Bash</option>
-                                <option value="python">Python</option>
-                                <option value="c">C</option>
-                                <option value="cpp">C++</option>
-                                <option value="java">Java</option>
-                                <option value="json">JSON</option>
+                                <?php foreach ($codeLanguages as $languageId => $languageLabel): ?>
+                                    <option
+                                        value="<?= $escape((string) $languageId) ?>"
+                                        <?= (string) $languageId === $oldCodeLanguage ? 'selected' : '' ?>
+                                    ><?= $escape($languageLabel) ?></option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
 
                         <div class="askverse-form-group">
                             <textarea
+                                id="askverse-code"
                                 name="code"
+                                aria-label="<?= $escape($t('ping.composer.code')) ?>"
+                                aria-describedby="askverse-code-counter"
                                 rows="10"
                                 maxlength="10000"
                                 spellcheck="false"
                                 placeholder="<?= $escape($t('ping.composer.code_placeholder')) ?>"
-                            ><?= $escape((string) ($oldCode ?? '')) ?></textarea>
+                            ><?= $escape($oldCode) ?></textarea>
 
-                            <small>0 / 10000</small>
+                            <small id="askverse-code-counter"></small>
                         </div>
                     </div>
 
@@ -224,3 +235,17 @@ $escape = static fn (string $value): string =>
 
     </section>
 </div>
+
+<script>
+    (() => {
+        const code = document.getElementById('askverse-code');
+        const counter = document.getElementById('askverse-code-counter');
+        const updateCounter = () => {
+            counter.textContent = `${code.value.length} / ${code.maxLength}`;
+        };
+
+        code.addEventListener('input', updateCounter);
+        window.addEventListener('pageshow', updateCounter);
+        updateCounter();
+    })();
+</script>

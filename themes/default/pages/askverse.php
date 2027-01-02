@@ -224,7 +224,7 @@ $buildUrl = static function (array $changes = []) use (
                         $question['uuid'] ?? ''
                     );
 
-                    $title = (string) (
+                    $questionTitle = (string) (
                         $question['title'] ?? ''
                     );
 
@@ -278,7 +278,11 @@ $buildUrl = static function (array $changes = []) use (
                                 </strong>
 
                                 <span>
-                                    <?= $escape($t('askverse.index.votes')) ?>
+                                    <?= $escape(
+                                        abs($score) === 1
+                                            ? $t('askverse.index.vote')
+                                            : $t('askverse.index.votes')
+                                    ) ?>
                                 </span>
 
                             </div>
@@ -325,7 +329,7 @@ $buildUrl = static function (array $changes = []) use (
                                 <a href="/askverse/<?= $escape(
                                     rawurlencode($uuid)
                                 ) ?>">
-                                    <?= $escape($title) ?>
+                                    <?= $escape($questionTitle) ?>
                                 </a>
 
                             </h2>

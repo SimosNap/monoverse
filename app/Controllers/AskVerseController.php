@@ -14,6 +14,7 @@ use Monoverse\Services\NotificationService;
 use Monoverse\Services\SettingsService;
 use Monoverse\Services\AuthorizationService;
 use Monoverse\Services\AskVerseAttachmentService;
+use Monoverse\Services\Translator;
 
 class AskVerseController extends BaseController
 {
@@ -28,7 +29,8 @@ class AskVerseController extends BaseController
         private AskVerseCommentService $comments,
         private AskVerseVoteService $votes,
         private AskVerseAttachmentService $attachments,
-        private AuthorizationService $authorization
+        private AuthorizationService $authorization,
+        private Translator $translator
     ) {
         parent::__construct(
             $view,

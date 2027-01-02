@@ -5,6 +5,10 @@ return [
     'attachments' => [
         'label' => 'Attachments',
         'help' => 'You can attach JPEG, PNG, WebP, GIF or AVIF images. Maximum size: 50 MB per image.',
+        'upload_limit' => 'The file exceeds the server upload limit. Choose a smaller image.',
+        'incomplete' => 'The file is empty or incomplete. Select it again and retry.',
+        'too_large' => 'The image exceeds the 50 MB limit. Choose a smaller image.',
+        'unsupported' => 'Unsupported format. Choose a JPEG, PNG, WebP, GIF or AVIF image.',
     ],
     'create' => [
         'title' => 'Ask a question',
@@ -15,6 +19,7 @@ return [
         'content_label' => 'Description',
         'content_placeholder' => 'Add all the details needed to get a helpful answer...',
         'content_help' => 'The more details you provide, the easier it will be to help you.',
+        'plain_text' => 'Plain text',
         'tags_label' => 'Tags',
         'tags_placeholder' => 'irc, linux, configuration',
         'tags_help' => 'Enter up to 5 tags, separated by commas.',
@@ -38,6 +43,7 @@ return [
         'remove_filter' => 'Remove filter',
         'empty' => 'No questions found.',
         'unknown_user' => 'User',
+        'vote' => 'vote',
         'votes' => 'votes',
         'answers' => 'answers',
         'solved_badge' => 'Solved',

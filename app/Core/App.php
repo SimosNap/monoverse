@@ -705,7 +705,8 @@ class App
             \Monoverse\Services\AskVerseAttachmentService::class,
             function (Container $container) {
                 return new \Monoverse\Services\AskVerseAttachmentService(
-                    $container->get(Database::class)
+                    $container->get(Database::class),
+                    $container->get(\Monoverse\Services\Translator::class)
                 );
             }
         );
@@ -1143,7 +1144,8 @@ class App
                     $container->get(\Monoverse\Services\AskVerseCommentService::class),
                     $container->get(\Monoverse\Services\AskVerseVoteService::class),
                     $container->get(\Monoverse\Services\AskVerseAttachmentService::class),
-                    $container->get(\Monoverse\Services\AuthorizationService::class)
+                    $container->get(\Monoverse\Services\AuthorizationService::class),
+                    $container->get(\Monoverse\Services\Translator::class)
                 );
             }
         );

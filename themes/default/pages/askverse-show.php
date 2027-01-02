@@ -103,12 +103,7 @@ $tags = is_array($tags) ? $tags : [];
 
             <?php if (is_array($codeBlock) && trim((string) ($codeBlock['code'] ?? '')) !== ''): ?>
                 <div class="askverse-detail-code">
-                    <?php
-                    $code = (string) $codeBlock['code'];
-                    $language = (string) ($codeBlock['language'] ?? 'text');
-
-                    require __DIR__ . '/../components/code-block.php';
-                    ?>
+                    <?= $component('code-block', ['codeBlock' => $codeBlock]) ?>
                 </div>
             <?php endif; ?>
 
@@ -380,12 +375,7 @@ $tags = is_array($tags) ? $tags : [];
 
                             <?php if (is_array($answerCodeBlock) && trim((string) ($answerCodeBlock['code'] ?? '')) !== ''): ?>
                                 <div class="askverse-detail-code">
-                                    <?php
-                                    $code = (string) $answerCodeBlock['code'];
-                                    $language = (string) ($answerCodeBlock['language'] ?? 'text');
-
-                                    require __DIR__ . '/../components/code-block.php';
-                                    ?>
+                                    <?= $component('code-block', ['codeBlock' => $answerCodeBlock]) ?>
                                 </div>
                             <?php endif; ?>
 

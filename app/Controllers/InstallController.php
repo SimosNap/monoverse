@@ -303,6 +303,8 @@ class InstallController
                 ),
                 'settings' => $this->defaultSettings(),
                 'installerStep' => 'summary',
+                'blockedPaths' => $this->session->getFlash('install.blocked_paths')
+                    ?? Installer::blockedWritePaths(),
                 'edition' =>
                     $this->installerService
                         ->getEdition(),

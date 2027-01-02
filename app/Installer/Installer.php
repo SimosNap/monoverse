@@ -7,6 +7,8 @@ use Monoverse\Core\Request;
 
 class Installer
 {
+    private const WRITE_DIRECTORIES = ['config/', 'storage/'];
+
     public function isInstalled(): bool
     {
         return file_exists(__DIR__ . '/../../storage/installed.lock');
@@ -30,7 +32,7 @@ class Installer
 
         $ffmpeg = '/usr/bin/ffmpeg';
 
-        return [
+        $requirements = [
             [
                 'name' => 'PHP 8.2+',
                 'ok' => version_compare(
@@ -124,17 +126,83 @@ class Installer
                         ? $ffmpeg
                         : 'missing',
             ],
-            [
-                'name' => 'storage/',
-                'ok' => is_writable(
-                    __DIR__ . '/../../storage'
-                ),
-                'current' => is_writable(
-                    __DIR__ . '/../../storage'
-                )
-                    ? 'writable'
-                    : 'not writable',
-            ],
         ];
+
+        foreach (self::writeChecks() as $name => $ok) {
+            $requirements[] = [
+                'name' => $name,
+                'ok' => $ok,
+                'writeCheck' => true,
+                'current' => $ok ? 'writable' : (
+                    file_exists(dirname(__DIR__, 2) . '/' . $name) ? 'not writable' : 'missing'
+                ),
+            ];
+        }
+
+        return $requirements;
+    }
+
+    /** @return array<string, bool> Paths relative to the installation root. */
+    private static function writeChecks(): array
+    {
+        clearstatcache(true);
+        $root = dirname(__DIR__, 2) . '/';
+        $checks = [];
+
+        foreach (self::WRITE_DIRECTORIES as $dir) {
+            $path = $root . $dir;
+            $checks[$dir] = is_dir($path) && is_writable($path)
+                && (PHP_OS_FAMILY === 'Windows' || is_executable($path));
+        }
+
+        // app.php is updated in place. The other files may not exist yet.
+        foreach (['config/app.php', 'config/database.php', 'config/oauth.php'] as $name) {
+            $path = $root . $name;
+            if ($name !== 'config/app.php' && !file_exists($path) && !is_link($path)) {
+                continue;
+            }
+
+            $checks[$name] = is_file($path) && is_readable($path) && is_writable($path);
+        }
+
+        // A second installer may have finished while the form was open.
+        $lock = 'storage/installed.lock';
+        if (file_exists($root . $lock) || is_link($root . $lock)) {
+            $checks[$lock] = false;
+        }
+
+        return $checks;
+    }
+
+    /** @return list<string> */
+    public static function blockedWritePaths(bool $probe = false): array
+    {
+        $blocked = array_keys(self::writeChecks(), false, true);
+        if (!$probe || $blocked !== []) {
+            return $blocked;
+        }
+
+        // Only the final POST tests file creation. Never open a target for writing here.
+        foreach (self::WRITE_DIRECTORIES as $dir) {
+            $path = dirname(__DIR__, 2) . '/' . $dir . '.mv-' . bin2hex(random_bytes(12));
+            $file = @fopen($path, 'xb');
+            if ($file === false) {
+                $blocked[] = $dir;
+                continue;
+            }
+
+            try {
+                $written = @fwrite($file, '1') === 1 && @fflush($file);
+            } finally {
+                fclose($file);
+                $removed = @unlink($path);
+            }
+
+            if (!$written || !$removed) {
+                $blocked[] = $dir;
+            }
+        }
+
+        return $blocked;
     }
 }

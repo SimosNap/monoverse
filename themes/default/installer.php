@@ -41,9 +41,14 @@
         <?= htmlspecialchars($t('installer.requirements.system_requirements'), ENT_QUOTES, 'UTF-8') ?>
     </h3>
 
+    <?php $writeBlocked = false; ?>
     <ul>
         <?php foreach (($requirements ?? []) as $requirement): ?>
             <?php
+            if (!empty($requirement['writeCheck']) && !$requirement['ok']) {
+                $writeBlocked = true;
+            }
+
             $currentKey = match ($requirement['current']) {
                 'loaded' => 'installer.requirements.loaded',
                 'missing' => 'installer.requirements.missing',
@@ -66,9 +71,20 @@
         <?php endforeach; ?>
     </ul>
 
-    <p>
-        <a href="/install/edition">
-            <?= htmlspecialchars($t('installer.common.continue'), ENT_QUOTES, 'UTF-8') ?>
-        </a>
-    </p>
+    <?php if ($writeBlocked): ?>
+        <p class="alert alert-danger" role="alert">
+            <?= htmlspecialchars($t('installer.requirements.fix_permissions'), ENT_QUOTES, 'UTF-8') ?>
+        </p>
+        <p>
+            <a href="/install">
+                <?= htmlspecialchars($t('installer.requirements.recheck'), ENT_QUOTES, 'UTF-8') ?>
+            </a>
+        </p>
+    <?php else: ?>
+        <p>
+            <a href="/install/edition">
+                <?= htmlspecialchars($t('installer.common.continue'), ENT_QUOTES, 'UTF-8') ?>
+            </a>
+        </p>
+    <?php endif; ?>
 </section>

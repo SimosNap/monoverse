@@ -45,6 +45,8 @@ return [
 		'missing' => 'mancante',
 		'supported' => 'supportato',
 		'writable' => 'scrivibile',
+		'fix_permissions' => 'Verifica che i percorsi indicati esistano e che PHP possa scriverci. Poi ricontrolla i permessi.',
+		'recheck' => 'Ricontrolla i permessi',
 		'not_writable' => 'non scrivibile',
 
 		'storage' => 'storage/ scrivibile',
@@ -96,6 +98,8 @@ return [
 	],
 
 	'summary' => [
+		'write_failed' => 'PHP non può scrivere in :paths. Nessuna tabella è stata creata. Correggi i permessi e riprova da qui.',
+		'retry' => 'Riprova a installare Monoverse',
 		'heading' => 'Riepilogo installazione',
 		'description' => 'Controlla i dati prima di installare Monoverse.',
 		'edition' => 'Edition',

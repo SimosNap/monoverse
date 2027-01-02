@@ -107,11 +107,21 @@
         </strong>
     </p>
 
+    <?php if (!empty($blockedPaths)): ?>
+        <div class="alert alert-danger" role="alert">
+            <p><?= htmlspecialchars(
+                $t('installer.summary.write_failed', ['paths' => implode(', ', $blockedPaths)]),
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?></p>
+        </div>
+    <?php endif; ?>
+
     <form method="post" action="/install/run">
 
         <button type="submit">
             <?= htmlspecialchars(
-                $t('installer.summary.install'),
+                $t(empty($blockedPaths) ? 'installer.summary.install' : 'installer.summary.retry'),
                 ENT_QUOTES,
                 'UTF-8'
             ) ?>

@@ -370,7 +370,9 @@ class InstallerService
             return true;
         }
 
-        if ($this->runner->databaseError() !== null) {
+        if ($this->runner->blockedPaths() !== []) {
+            $this->session->flash('install.blocked_paths', $this->runner->blockedPaths());
+        } elseif ($this->runner->databaseError() !== null) {
             $this->rejectDatabase($this->getDatabase(), $this->databaseErrors());
         }
 

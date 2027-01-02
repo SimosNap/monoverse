@@ -9,6 +9,12 @@ use Throwable;
 class InstallationRunner
 {
     private ?string $databaseError = null;
+    private array $blockedPaths = [];
+
+    public function blockedPaths(): array
+    {
+        return $this->blockedPaths;
+    }
 
     public function databaseError(): ?string
     {
@@ -22,6 +28,7 @@ class InstallationRunner
 
     public function run(array $data): bool
     {
+        $this->blockedPaths = [];
         $database = $data['database'] ?? [];
         $admin = $data['admin'] ?? [];
 
@@ -29,6 +36,11 @@ class InstallationRunner
         $pdo = $this->connectEmptyDatabase($database);
 
         if ($pdo === null) {
+            return false;
+        }
+
+        $this->blockedPaths = Installer::blockedWritePaths(probe: true);
+        if ($this->blockedPaths !== []) {
             return false;
         }
 

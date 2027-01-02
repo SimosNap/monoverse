@@ -25,6 +25,33 @@ abstract class BaseController
 		array $data = [],
 		string $layout = 'layout'
 	): void {
+		$data += $this->layoutData();
+
+		$this->response
+			->status(200)
+			->header('Content-Type', 'text/html; charset=utf-8');
+
+		echo $this->view->render(
+			$view,
+			$data,
+			$layout
+		);
+	}
+
+	public function notFound(): void
+	{
+		$html = $this->view->render('404', $this->layoutData());
+
+		$this->response
+			->status(404)
+			->header('Content-Type', 'text/html; charset=utf-8')
+			->send($html);
+
+		exit;
+	}
+
+	private function layoutData(): array
+	{
 		$user = $this->session->get('auth.user');
 
 		if (!is_array($user)) {
@@ -48,37 +75,11 @@ abstract class BaseController
 			$settings = $this->settings->all();
 		}
 
-		$data += [
+		return [
 			'settings'          => $settings,
 			'user'              => $user,
 			'notificationCount' => $notificationCount,
 			'session'           => $this->session,
 		];
-
-		$this->response
-			->status(200)
-			->header('Content-Type', 'text/html; charset=utf-8');
-
-		echo $this->view->render(
-			$view,
-			$data,
-			$layout
-		);
-	}
-	
-	protected function notFound(): void
-	{
-		$this->response
-			->status(404)
-			->header('Content-Type', 'text/html; charset=utf-8');
-	
-		echo $this->view->render(
-			'404',
-			[
-				'user' => $this->session->get('auth.user') ?? [],
-			]
-		);
-	
-		exit;
 	}
 }

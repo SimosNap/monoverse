@@ -6,6 +6,7 @@ namespace Monoverse\Core;
 class Router
 {
     private array $routes = [];
+    private ?\Closure $getFallback = null;
 
     public function __construct(
         private Request $request,
@@ -21,6 +22,11 @@ class Router
     public function post(string $path, callable $handler): void
     {
         $this->addRoute('POST', $path, $handler);
+    }
+
+    public function fallbackGet(callable $handler): void
+    {
+        $this->getFallback = \Closure::fromCallable($handler);
     }
 
     public function dispatch(): void
@@ -43,6 +49,11 @@ class Router
                 $parameters
             );
 
+            return;
+        }
+
+        if ($method === 'GET' && $this->getFallback !== null) {
+            ($this->getFallback)();
             return;
         }
 

@@ -620,18 +620,6 @@ class ChanzineController extends BaseController
 		]);
 	}
 
-	protected function notFound(): void
-	{
-		$html = $this->view->render('404', [
-			'title' => 'Pagina non trovata',
-		]);
-
-		$this->response
-			->status(404)
-			->header('Content-Type', 'text/html; charset=utf-8')
-			->send($html);
-	}
-
 	private function slugify(string $value): string
 	{
 		$value = trim($value);

@@ -411,21 +411,6 @@ class EventsController extends BaseController
 		$this->response->redirect('/events');
 	}
 
-	protected function notFound(): void
-	{
-		$html = $this->view->render('404', [
-			'title' => 'Pagina non trovata',
-		]);
-
-		$this->response
-			->status(404)
-			->header(
-				'Content-Type',
-				'text/html; charset=utf-8'
-			)
-			->send($html);
-	}
-
 	private function normalizeDateTime(string $value): ?string
 	{
 		$value = trim($value);

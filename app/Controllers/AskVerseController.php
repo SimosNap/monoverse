@@ -238,20 +238,13 @@ class AskVerseController extends BaseController
 
     public function comments(string $uuid): void
     {
-        $this->response->header(
-            'Content-Type',
-            'application/json; charset=utf-8'
-        );
-
         if (!$this->isEnabled()) {
-            $this->response->status(404);
-
-            echo json_encode([
+            $this->response->json([
                 'success' => false,
                 'error' => $this->translator->translate(
                     'askverse.errors.not_available'
                 ),
-            ]);
+            ], 404);
 
             return;
         }
@@ -259,14 +252,12 @@ class AskVerseController extends BaseController
         $answer = $this->answers->findByUuid($uuid);
 
         if (!$answer) {
-            $this->response->status(404);
-
-            echo json_encode([
+            $this->response->json([
                 'success' => false,
                 'error' => $this->translator->translate(
                     'askverse.errors.answer_not_found'
                 ),
-            ]);
+            ], 404);
 
             return;
         }
@@ -280,14 +271,12 @@ class AskVerseController extends BaseController
             || ($question['status'] ?? '') !== 'published'
             || !empty($question['deleted_at'])
         ) {
-            $this->response->status(404);
-
-            echo json_encode([
+            $this->response->json([
                 'success' => false,
                 'error' => $this->translator->translate(
                     'askverse.errors.question_unavailable'
                 ),
-            ]);
+            ], 404);
 
             return;
         }
@@ -296,10 +285,10 @@ class AskVerseController extends BaseController
             (int) $answer['id']
         );
 
-        echo json_encode([
+        $this->response->json([
             'success' => true,
             'comments' => $comments,
-        ], JSON_UNESCAPED_UNICODE);
+        ]);
     }
 
     public function storeComment(string $uuid): void

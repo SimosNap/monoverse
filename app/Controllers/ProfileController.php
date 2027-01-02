@@ -302,14 +302,14 @@ class ProfileController extends BaseController
         $username = trim(rawurldecode($username));
 
         if ($username === '') {
-            $this->notFound();
+            $this->profileNotFound();
             return;
         }
 
         $profile = $this->profiles->findPublicByUsername($username);
 
         if (!$profile) {
-            $this->notFound();
+            $this->profileNotFound();
             return;
         }
 
@@ -495,7 +495,7 @@ class ProfileController extends BaseController
         );
 
         if (!$profile) {
-            $this->notFound();
+            $this->profileNotFound();
             return;
         }
 
@@ -523,7 +523,7 @@ class ProfileController extends BaseController
         );
 
         if (!$profile) {
-            $this->notFound();
+            $this->profileNotFound();
             return;
         }
 
@@ -551,7 +551,7 @@ class ProfileController extends BaseController
         );
 
         if (!$profile) {
-            $this->notFound();
+            $this->profileNotFound();
             return;
         }
 
@@ -609,7 +609,7 @@ class ProfileController extends BaseController
         );
 
         if (!$profile) {
-            $this->notFound();
+            $this->profileNotFound();
             return;
         }
 
@@ -644,7 +644,7 @@ class ProfileController extends BaseController
         );
     }
 
-    protected function notFound(): void
+    private function profileNotFound(): void
     {
         $this->response
             ->status(404)

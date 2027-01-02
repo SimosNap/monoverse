@@ -2543,6 +2543,8 @@ class App
             '/{slug}',
             [$pageController, 'show']
         );
+
+        $this->router->fallbackGet([$pageController, 'notFound']);
     }
 
 }

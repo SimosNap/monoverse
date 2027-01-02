@@ -20,8 +20,11 @@ class Installer
             return false;
         }
 
-        return str_starts_with($request->path(), '/install')
-            || $request->path() === '/';
+        $path = $request->path();
+
+        return $path === '/'
+            || $path === '/locale'
+            || str_starts_with($path, '/install');
     }
 
     public function requirements(): array

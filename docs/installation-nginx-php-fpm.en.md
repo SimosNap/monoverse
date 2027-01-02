@@ -201,16 +201,16 @@ nginx -t && systemctl reload nginx
 
 ## Installation wizard
 
-Open **`https://example.com/`** in your browser. The wizard starts automatically on a new site. Use the final domain through the last step. The wizard starts in Italian, so the Italian labels are included below.
+Open **`https://example.com/`** in your browser. The wizard starts automatically on a new site. Use the final domain through the last step.
 
-1. **Requirements.** Check the list and choose **Continue** (Continua). If PHP cannot write to a path, fix it and click **Check permissions again** (Ricontrolla i permessi).
-2. **Edition.** Choose **Community** and click **Install this Edition** (Installa questa Edition).
+1. **Requirements.** Select **English** or **Italiano** in the **Language** menu (Lingua). Your choice applies to the remaining steps and becomes the site’s default language. Check the list and choose **Continue**. If PHP cannot write to a path, fix it and click **Check permissions again**.
+2. **Edition.** Choose **Community** and click **Install this Edition**.
 3. **Database.** In this example, enter `localhost`, database `monoverse`, user `monoverse` and your chosen password. The wizard checks the connection, the selected database name and whether it contains any tables or views.
 4. **SimosNap OAuth.** Enter the app’s Client ID and Client Secret.
-5. **Initial administrator** (Amministratore iniziale). Choose a username and password for the admin panel. These are local credentials, separate from your SimosNap account.
-6. **Summary** (Riepilogo). Review the settings and click **Install Monoverse** (Installa Monoverse). Before creating tables, the installer checks the database again and tests writing to the required directories. If it reports a permissions problem, correct it and retry from the same screen.
+5. **Initial administrator**. Choose a username and password for the admin panel. These are local credentials, separate from your SimosNap account.
+6. **Summary**. Review the settings and click **Install Monoverse**. Before creating tables, the installer checks the database again and tests writing to the required directories. If it reports a permissions problem, correct it and retry from the same screen.
 
-The wizard takes you to `/admin`. Sign in with the local administrator account. To switch the site to English, go to **Settings → Site and languages** (Impostazioni → Sito e lingue). Include English in the available languages and choose it as the default.
+The wizard takes you to `/admin`. Sign in with the local administrator account. You can change the default language and the list of available languages under **Settings → Site and languages**.
 
 ### Final checks
 
@@ -235,7 +235,6 @@ Keep the credential files private. Preserve `storage/installed.lock` along with 
 | `session_start(): Permission denied` after switching pools | Start a new browser session. If the problem persists, check the PHP session path and its owner. |
 | Database already in use | Confirm you selected the right database. If an earlier attempt stopped after creating some tables, preserve the data and inspect `storage/install-error.log` if present. |
 | Callback rejected | Append `/login/callback` to `base_url` and compare the resulting URL with the one registered on SimosNap. They must match exactly. |
-| Changing language fails before database setup | Open `/` again, continue in Italian and change the language in the admin panel after installation. |
 
 To check the pool and permissions, run these commands as `root`.
 

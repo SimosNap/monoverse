@@ -1,13 +1,13 @@
 <?php
 
 $steps = [
-    'requirements' => 'Requisiti',
-    'edition'      => 'Edition',
-    'database'     => 'Database',
-    'oauth'        => 'OAuth',
-    'admin'        => 'Amministratore',
-    'summary'      => 'Riepilogo',
-    'install'      => 'Installazione',
+    'requirements',
+    'edition',
+    'database',
+    'oauth',
+    'admin',
+    'summary',
+    'install',
 ];
 
 $currentReached = true;
@@ -18,7 +18,7 @@ $currentReached = true;
 
     <ol>
 
-        <?php foreach ($steps as $key => $label): ?>
+        <?php foreach ($steps as $key): ?>
 
             <?php
 
@@ -38,7 +38,7 @@ $currentReached = true;
                 <span class="step-circle"></span>
 
                 <span class="step-label">
-                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
+                    <?= htmlspecialchars($t('installer.steps.' . $key), ENT_QUOTES, 'UTF-8') ?>
                 </span>
 
             </li>

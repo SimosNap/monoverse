@@ -203,14 +203,14 @@ nginx -t && systemctl reload nginx
 
 Apri **`https://example.com/`** nel browser. Su un sito nuovo l’installer parte automaticamente. Usa il dominio definitivo fino alla conferma.
 
-1. **Requisiti.** Controlla le voci e seleziona **Continua**. Se PHP non può scrivere, correggi i percorsi indicati e seleziona **Ricontrolla i permessi**.
+1. **Requisiti.** Nel menu **Lingua** scegli **Italiano** o **English**. La lingua scelta vale per i passaggi successivi e diventa quella predefinita del sito. Controlla le voci e seleziona **Continua**. Se PHP non può scrivere, correggi i percorsi indicati e seleziona **Ricontrolla i permessi**.
 2. **Edition.** Scegli **Community** e premi **Installa questa Edition**.
 3. **Database.** Per l’esempio usa `localhost`, database `monoverse`, utente `monoverse` e la password scelta prima. L’installer verifica connessione, nome del database e assenza di tabelle e viste.
 4. **OAuth SimosNap.** Inserisci Client ID e Client Secret dell’app.
 5. **Amministratore iniziale.** Crea un nome utente e una password per il pannello. Sono credenziali locali, separate da quelle SimosNap.
 6. **Riepilogo.** Controlla i dati e premi **Installa Monoverse**. Prima di creare le tabelle, l’installer ricontrolla il database e prova a scrivere nelle cartelle richieste. Se segnala un problema di permessi, correggilo e riprova dalla stessa schermata.
 
-Alla fine si apre `/admin`. Accedi con l’amministratore locale. In **Impostazioni → Sito e lingue** puoi scegliere la lingua del sito.
+Alla fine si apre `/admin`. Accedi con l’amministratore locale. In **Impostazioni → Sito e lingue** puoi cambiare la lingua predefinita e scegliere le lingue disponibili.
 
 ### Verifica finale
 
@@ -235,7 +235,6 @@ Mantieni privati i file con le credenziali. Conserva `storage/installed.lock` in
 | `session_start(): Permission denied` dopo un cambio di pool | Apri una nuova sessione del browser. Se il problema continua, controlla il percorso delle sessioni PHP e il proprietario. |
 | Database già occupato | Verifica di aver scelto il database giusto. Se un tentativo si è interrotto dopo la creazione di alcune tabelle, conserva i dati e controlla `storage/install-error.log` se presente. |
 | Callback rifiutata | Aggiungi `/login/callback` al valore di `base_url` e confronta l’indirizzo risultante con quello registrato su SimosNap. Devono coincidere. |
-| Cambio lingua interrotto prima di configurare il database | Riapri `/`, prosegui in italiano e cambia la lingua dal pannello dopo l’installazione. |
 
 Per controllare la pool e i permessi, come `root` esegui questi comandi.
 

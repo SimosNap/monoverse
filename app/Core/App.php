@@ -1446,6 +1446,9 @@ class App
                     ),
                     $container->get(
                         \Monoverse\Services\SettingsService::class
+                    ),
+                    $container->get(
+                        \Monoverse\Services\Translator::class
                     )
                 );
             }

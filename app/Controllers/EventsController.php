@@ -12,6 +12,7 @@ use Monoverse\Services\EventService;
 use Monoverse\Services\MarkdownService;
 use Monoverse\Services\NotificationService;
 use Monoverse\Services\SettingsService;
+use Monoverse\Services\Translator;
 
 class EventsController extends BaseController
 {
@@ -24,7 +25,8 @@ class EventsController extends BaseController
 		private EventService $events,
 		private MarkdownService $markdown,
 		private BlockManager $blocks,
-		SettingsService $settings
+		SettingsService $settings,
+		private Translator $translator
 	) {
 		parent::__construct(
 			$view,
@@ -55,7 +57,7 @@ class EventsController extends BaseController
 		];
 
 		$this->render('events-public', [
-			'title' => 'Eventi',
+			'title' => $this->translator->translate('events.header.title'),
 			'events' => $events,
 			'success' => $this->session->getFlash('success'),
 			'error' => $this->session->getFlash('error'),

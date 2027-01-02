@@ -302,6 +302,13 @@ body > .mv-site-header {
     min-height: 44px;
     padding-inline: .75rem;
 }
+.mv-town-form .mv-town-field select { padding-inline-end: 2.5rem; }
+@media (max-width: 380px) {
+    .mv-town-fields-row > .mv-town-field {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+}
 .mv-town-entry-copy h2 { font-size: clamp(1.7rem, 3.2vw, 2.25rem); line-height: 1.1; }
 .mv-town-channel-features li { padding-block: .35rem; }
 .mv-town-channel-features li span { font-size: .79rem; }

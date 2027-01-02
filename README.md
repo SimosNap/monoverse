@@ -1,143 +1,58 @@
-# Monoverse
+# Monoverse Community Edition
 
-**Un framework open source per costruire community con al centro un canale IRC.**
+[English](README.en.md) · [Installazione](docs/installation-nginx-php-fpm.it.md) · [Aggiornamento dalla beta 2](docs/upgrade-from-beta-2.it.md)
 
-[English version](README.en.md)
+**Con Monoverse puoi creare il sito della tua community attorno a un canale IRC**, la stanza in cui vi ritrovate per chattare su SimosNap. Sul tuo dominio puoi riunire chat, articoli, eventi e discussioni.
 
-Monoverse è un framework open source per community nato attorno a un'idea semplice: **il canale IRC è il centro della community**.
+Chi ha già un account SimosNap usa lo stesso accesso per la chat e per il sito. Puoi gestire la community senza creare un secondo archivio di email e password.
 
-Unisce la comunicazione in tempo reale di IRC a un moderno livello web dedicato alla community, integrando profili, contenuti brevi, discussioni, contenuti editoriali, media, widget e servizi esterni senza sostituire il protocollo aperto che ne costituisce il cuore.
+## Che sito puoi creare?
 
-Monoverse può adattarsi a diversi tipi di community, tra cui:
+### Una web radio
 
-- community online tradizionali;
-- community di sviluppatori;
-- web radio;
-- community crypto.
+Metti il lettore della radio accanto alla chat. Gli ascoltatori possono seguire la diretta e parlare con lo speaker dalla stessa pagina. Puoi collegare Icecast o AzuraCast. Con AzuraCast puoi anche mostrare gli ultimi brani trasmessi e raccogliere richieste musicali.
 
-## IRC al centro
+### Una community di amici o appassionati
 
-IRC non è una funzionalità di chat aggiunta a Monoverse.
+Usa la chat per parlare in tempo reale e la bacheca per lasciare messaggi a chi si collegherà più tardi. Ogni post si chiama **Ping** e ogni risposta **Pong**. Per organizzare il prossimo raduno, pubblica data e luogo in **Eventi**.
 
-È il punto di partenza.
+### Una community di sviluppatori
 
-L'interfaccia web estende la community attorno al canale: può mostrare presenza, attività e contenuti, offrendo allo stesso tempo spazi persistenti per tutto ciò che non appartiene naturalmente a una conversazione in tempo reale.
+Mostra in prima pagina l’ultima versione del progetto e le modifiche proposte su GitHub. Se in chat risolvete un problema, raccogli la domanda e la soluzione in **AskVerse**. Chi arriva domani potrà ritrovarle.
 
-Anche i nomi **Ping** e **Pong**, utilizzati per i post e le relative risposte, derivano direttamente da IRC.
+### Una community musicale
 
-## Funzionalità della community
+I musicisti possono condividere una demo audio e chiedere un parere. Puoi pubblicare interviste e recensioni su **Chanzine**, la rivista della community, e annunciare concerti e DJ set in **Eventi**.
 
-Monoverse include attualmente:
+## Chi gestisce le registrazioni?
 
-- **Ping & Pong** — contenuti brevi, conversazioni e interazioni della community;
-- **Chanzine** — un'area editoriale con articoli, categorie e proposte degli utenti sottoposte a revisione editoriale;
-- **Profili e presenza** — identità della community collegate all'attività IRC;
-- **Media** — supporto per immagini, audio e video;
-- **Widget** — blocchi configurabili che permettono a ogni community di costruire la propria identità;
-- **Integrazioni per sviluppatori** — inclusi widget dedicati a GitHub;
-- **Integrazioni per web radio** — inclusi Icecast e AzuraCast;
-- **Integrazioni crypto** — progettate attorno a wallet self-custodial, senza conservare le chiavi private degli utenti;
-- **Feed RSS** — per Chanzine e Ping, permettendo ai contenuti di uscire dal sito e tornare anche dentro IRC attraverso bot e altri strumenti;
-- **Moderazione e strumenti per la community** — segnalazioni, moderazione, follow, contenuti salvati e notifiche;
-- **Interfaccia multilingua** — con un'infrastruttura che permette traduzioni specifiche per ogni community.
+**SimosNap gestisce la registrazione, la verifica dell’email e il recupero della password.** Chi ha già un account sceglie **Accedi con SimosNap**. Chi è nuovo [crea il proprio account su SimosNap](https://www.simosnap.org/register) e può usarlo anche nelle altre community collegate.
 
-## Community diverse, un unico framework
+**Come gestore del sito**, con l’accesso tramite SimosNap (OAuth) non devi raccogliere o conservare le email di registrazione e le password dei membri. Puoi occuparti dei contenuti e della moderazione, lasciando a SimosNap le email di attivazione e il recupero degli account.
 
-Monoverse non vuole imporre la stessa esperienza a ogni community.
+Monoverse salva sul tuo sito i profili dei membri (identificativo, nickname, alias e indirizzo dell’avatar), le preferenze e i contenuti pubblicati. Il profilo è privato per impostazione predefinita. Ogni membro decide se renderlo pubblico. Per amministrare il sito usi un account locale separato.
 
-Una community di sviluppatori può concentrarsi su repository, release e pull request.  
-Una web radio può mettere al centro lo streaming live, gli ascoltatori e le richieste.  
-Una community crypto può integrare funzionalità legate ai wallet.  
-Una community tradizionale può semplicemente concentrarsi sulle persone, sulle conversazioni e sui propri contenuti.
+## Cosa puoi gestire dal pannello?
 
-Il framework fornisce una base comune; widget e configurazione permettono a ogni installazione di costruire la propria identità.
+Puoi scegliere la pagina iniziale, il tema e le voci del menu. Ad esempio, puoi inserire un riquadro di accesso alla chat nella Home e nascondere la voce «Entra in chat». Puoi anche consultare l’elenco dei membri, assegnare moderatori e abilitare le mance in Dogecoin. Chi vuole seguire gli aggiornamenti può iscriversi ai feed RSS di Chanzine e dei Ping.
 
-## Aperto per progettazione
+## Come iniziare
 
-Monoverse nasce attorno all'idea di un **Internet aperto**.
+Per partecipare a una community esistente ti basta aprire il suo sito. Per crearne una tua, prepara queste tre cose.
 
-Invece di cercare di possedere ogni parte dell'identità digitale o dell'attività dell'utente, è progettato per integrarsi, quando possibile, con protocolli aperti e servizi esterni: IRC, OAuth, RSS, GitHub, Icecast, AzuraCast e wallet self-custodial.
+- Un dominio con HTTPS e uno spazio web con PHP 8.2 o successivo. Puoi inviare [i requisiti tecnici](docs/installation-nginx-php-fpm.it.md#requisiti) al tuo fornitore di hosting.
+- Un database MySQL o MariaDB vuoto, dove il sito salverà i contenuti.
+- Un’app OAuth da creare nel tuo [account SimosNap](https://www.simosnap.org/account). Serve a collegare il sito agli account dei membri. Come indirizzo di ritorno (callback) usa il tuo dominio seguito da `/login/callback`.
 
-Le informazioni sensibili non dovrebbero essere gestite da Monoverse quando Monoverse non ha bisogno di gestirle.
+**Se hai già la beta 2**, segui la [guida all’aggiornamento](docs/upgrade-from-beta-2.it.md). Per un sito nuovo procedi così.
 
-## Installazione
+1. Scegli una [versione da scaricare](https://github.com/SimosNap/monoverse/releases). Per provare le ultime novità, apri la [nightly](https://github.com/SimosNap/monoverse/releases/tag/nightly) e cerca **`monoverse-nightly.zip`** sotto **Assets**. È una versione di prova.
+2. Estrai lo ZIP e copia il **contenuto** della cartella `monoverse/` nella cartella web vuota del dominio. Se si chiama `public_html`, dovresti trovare `public_html/index.php`.
+3. Apri il tuo dominio in HTTPS. **L’installazione parte da sola.** Segui le schermate per collegare il database e l’app SimosNap e creare il primo amministratore.
+4. Apri il pannello aggiungendo `/admin` all’indirizzo del sito, ad esempio `https://example.com/admin`. Accedi e imposta il nome della community e il canale IRC.
 
-### Requisiti
-
-Monoverse richiede:
-
-- PHP 8.2 o successivo;
-- PDO e PDO MySQL;
-- JSON;
-- mbstring;
-- cURL;
-- GD con supporto JPEG, PNG e WebP;
-- FFmpeg;
-- un database MySQL o MariaDB;
-- la directory `storage/` scrivibile;
-- Nginx o un altro web server in grado di instradare le richieste attraverso `index.php`.
-
-### Nginx
-
-La document root deve puntare alla directory principale dell'installazione di Monoverse, dove si trova `index.php`.
-
-Una configurazione minima per il routing è:
-
-```nginx
-location / {
-	try_files $uri $uri/ /index.php?$query_string;
-}
-```
-
-Le richieste PHP devono inoltre essere inoltrate alla propria installazione PHP-FPM secondo la configurazione del server.
-
-### Configurazione
-
-Clona il repository nella directory servita dal web server:
-
-```bash
-git clone https://github.com/SimosNap/monoverse.git
-cd monoverse
-```
-
-Assicurati che la directory `storage/` sia scrivibile dal web server.
-
-Crea un database MySQL o MariaDB vuoto e apri quindi l'indirizzo di Monoverse nel browser.
-
-Su una nuova installazione Monoverse avvierà automaticamente la procedura guidata.
-
-L'installer guiderà attraverso:
-
-1. verifica dei requisiti di sistema;
-2. selezione della Community Edition;
-3. configurazione del database;
-4. configurazione OAuth;
-5. creazione dell'account amministratore;
-6. installazione finale.
-
-Le credenziali locali del database e di OAuth vengono salvate in:
-
-```text
-config/database.php
-config/oauth.php
-```
-
-Questi file sono esclusi da Git e non devono mai essere inseriti nel repository.
-
-Il completamento dell'installazione viene registrato attraverso:
-
-```text
-storage/installed.lock
-```
-
-anch'esso escluso da Git.
+[Guida passo passo per Nginx e PHP-FPM](docs/installation-nginx-php-fpm.it.md) · [Aggiornamento e ripristino dalla beta 2](docs/upgrade-from-beta-2.it.md)
 
 ## Licenza
 
-Monoverse è software libero e open source distribuito secondo i termini della **GNU Affero General Public License v3.0 (AGPL-3.0)**.
-
-Consulta [LICENSE](LICENSE) per il testo completo della licenza.
-
----
-
-**Un canale. Delle persone. Una community.**
+Monoverse è software libero distribuito con [licenza GNU AGPL v3.0](LICENSE).

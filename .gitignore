@@ -12,6 +12,8 @@ storage/media/images/*
 storage/media/videos/*
 !storage/media/videos/.gitkeep
 
+storage/media/askverse/
+
 # Runtime Chanzine uploads
 storage/chanzine/*
 
@@ -28,3 +30,6 @@ config/database.php
 config/oauth.php
 storage/installed.lock
 
+# Local schema copies
+database/schema.sql.bak
+database/schema.sql.new
